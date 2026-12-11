@@ -1,4 +1,4 @@
-import * as Cloudflare from 'alchemy/Cloudflare';
+import * as Cloudflare from '@alchemy.run/cloudflare';
 import { stringOr } from './config.ts';
 import { workerName } from './project.ts';
 
@@ -29,8 +29,8 @@ export type WebOptions = {
  * dev` the build is skipped and `pnpm dev` (Vite, http://localhost:9002) runs
  * instead.
  *
- * Not `Cloudflare.Website.SvelteKit`: in Alchemy 2.0.0-beta.79 it needs
- * SvelteKit 3 and refuses a project with a `svelte.config.js`.
+ * `Cloudflare.Website.SvelteKit` targets SvelteKit 3. These SvelteKit 2 apps
+ * keep their static adapter and `svelte.config.js`, so use `StaticSite`.
  */
 export const Web = ({ stage, appUrl, apiUrl, domain, access }: WebOptions) =>
   Cloudflare.Website.StaticSite('web', {

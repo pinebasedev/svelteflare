@@ -1,5 +1,5 @@
 import { RemovalPolicy } from 'alchemy';
-import * as Cloudflare from 'alchemy/Cloudflare';
+import * as Cloudflare from '@alchemy.run/cloudflare';
 
 /**
  * The API's D1 database. Alchemy reads drizzle-kit v1's folder layout

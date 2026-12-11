@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { PERMISSION_GROUPS, resolvePolicies } from 'alchemy/Cloudflare/ApiToken';
+import { PERMISSION_GROUPS, resolvePolicies } from '@alchemy.run/cloudflare/ApiToken';
 import { ciTokenPolicies } from './ciTokenPolicies.ts';
 
 test('CI token grants account-level Access app and policy writes', () => {

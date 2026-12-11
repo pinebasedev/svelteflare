@@ -1,5 +1,5 @@
 import { RemovalPolicy } from 'alchemy';
-import * as Cloudflare from 'alchemy/Cloudflare';
+import * as Cloudflare from '@alchemy.run/cloudflare';
 
 /**
  * The API's R2 bucket (`STORAGE` binding). Ephemeral `pr-*` stages set

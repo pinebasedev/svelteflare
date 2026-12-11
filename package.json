@@ -9,7 +9,8 @@
     "lint": "turbo run lint && oxlint alchemy alchemy.run.ts scripts",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "check": "turbo run check && pnpm run check:alchemy",
+    "check": "turbo run check && pnpm run check:alchemy && pnpm test",
+    "test": "turbo run test",
     "check:alchemy": "tsc -p tsconfig.alchemy.json && node --test alchemy/ciTokenPolicies.test.mjs scripts/bootstrap-github.test.mjs",
     "deploy": "alchemy deploy",
     "destroy": "alchemy destroy",
@@ -33,8 +34,11 @@
     "node": ">=24"
   },
   "dependencies": {
-    "@effect/platform-node": "4.0.0-rc.117",
-    "alchemy": "2.0.0-beta.79",
-    "effect": "4.0.0-rc.117"
+    "@alchemy.run/cloudflare": "2.0.0-beta.88",
+    "@alchemy.run/github": "2.0.0-beta.88",
+    "@alchemy.run/stripe": "2.0.0-beta.88",
+    "@effect/platform-node": "4.2.1",
+    "alchemy": "2.0.0-beta.88",
+    "effect": "4.2.1"
   }
 }

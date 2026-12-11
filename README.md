@@ -78,12 +78,25 @@ Run `just` with no arguments to see every recipe, grouped. The most common ones:
 
 ```sh
 just dev               # run all three apps together (web, api, marketing)
-just check             # typecheck everything, including the Alchemy stack
+just check             # typecheck everything and run infrastructure, API and UI tests
 just lint              # oxlint + ESLint (Svelte markup only)
 just format            # auto-format with oxfmt
 just generate          # generate a new migration from the Drizzle schema
 just deploy pr-test    # deploy a throwaway stage by hand; `just destroy pr-test` removes it
 ```
+
+## UI tests
+
+The web app uses [Svelte Testing Library with Vitest](https://testing-library.com/docs/svelte-testing-library/setup/)
+and jsdom for component behavior tests. Run `pnpm --filter @repo/web test` for one run or
+`pnpm --filter @repo/web test:watch` while developing. `pnpm test` runs both API and UI tests;
+`pnpm check` includes them alongside type and infrastructure checks, including in CI.
+
+Place `*.test.ts` files beside components in `apps/web/src`. Render the real component, interact
+through accessible roles and labels with `userEvent`, and assert what the user sees. Mock external
+clients and SvelteKit navigation as needed; keep the UI components real. The subscription card tests
+demonstrate billing changes, pending checkout, duplicate clicks and failure recovery. Tests run
+without a dev server, credentials or external services. Use browser checks for layout and appearance.
 
 ## Theming
 
@@ -189,9 +202,17 @@ state in Cloudflare.
   site (`workers.dev` is a public suffix, so both share `<account>.workers.dev`), and so are sibling
   subdomains of one domain (`app.` and `api.`). Unrelated domains would make the session cookie
   cross-site, so keep production on one domain.
-- **Patched Alchemy.** Alchemy 2.0.0-beta.79 doesn't expose the Access application's CORS and cookie
-  settings the gated API needs; `patches/alchemy@2.0.0-beta.79.patch` adds them. Upgrading Alchemy
-  fails the install until the patch is redone or dropped (drop it once Alchemy ships the settings).
+
+### Alchemy upgrades
+
+Alchemy and its Cloudflare, GitHub, and Stripe provider packages are pinned to **2.0.0-beta.88**.
+Providers now live in separate `@alchemy.run/*` packages; upgrade them together with `alchemy`,
+and keep `effect` and `@effect/platform-node` on matching versions compatible with that release.
+Cloudflare Access's CORS and cookie settings are supported natively, so no dependency patch is needed.
+The web and marketing apps remain static SvelteKit 2 sites, built with `Cloudflare.Website.StaticSite`.
+
+CI deploys already pass `--yes`, which allows Alchemy to bootstrap or update its remote state store.
+For a manual bootstrap, use `pnpm alchemy state bootstrap --backend cloudflare`.
 
 ## Working with an AI coding agent
 

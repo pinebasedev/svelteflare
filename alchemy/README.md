@@ -26,10 +26,15 @@ Things that aren't obvious from the code:
   waits on the other.
 - **One Access application per review stage covers all three Workers.** The web app calls the API
   cross-origin, which needs the application's eager redirect cookie, preflight bypass, and `SameSite`
-  setting. Alchemy doesn't expose those yet, so `patches/alchemy@2.0.0-beta.79.patch` adds them.
-  See `Access.ts`. The API also verifies the Access JWT itself (`CF_ACCESS_AUD`).
-- **Not `Cloudflare.Website.SvelteKit`.** In Alchemy 2.0.0-beta.79 it requires SvelteKit 3 and
-  refuses a project with `svelte.config.js`. The apps are static, so `StaticSite` builds them.
+  setting. `@alchemy.run/cloudflare` supports these natively; see `Access.ts`.
+  The API also verifies the Access JWT itself (`CF_ACCESS_AUD`).
+- **Static SvelteKit 2 sites.** `Cloudflare.Website.SvelteKit` targets SvelteKit 3. The apps keep
+  their static adapter and `svelte.config.js`, so `StaticSite` builds them.
+- **Alchemy providers are separate packages.** Keep `alchemy`, `@alchemy.run/cloudflare`,
+  `@alchemy.run/github`, and `@alchemy.run/stripe` on the same release. The deploy and credential
+  bootstrap stacks import providers from those packages; core imports stay under `alchemy`.
+  Remote state still uses `Cloudflare.state()`. To bootstrap it manually, use
+  `pnpm alchemy state bootstrap --backend cloudflare`; CI deploys already pass `--yes`.
 - **One name, from `package.json`.** `APP` is the root `package.json` `name`: every Worker, token,
   and stack name follows it. Deploys and the bootstrap refuse to run while it's still `svelteflare`,
   and the workflows skip deploys in the template repository itself.

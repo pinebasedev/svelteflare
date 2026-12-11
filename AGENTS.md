@@ -18,6 +18,10 @@ The app has a founder-approved theme. All UI you build must look like it belongs
 6. `packages/ui/src/global.css` and `packages/ui/src/components` are THEME-OWNED. Do not edit them during feature work. Change them only when the user explicitly asks to change the theme or brand, through the theme workflow — and then use the exact colors the user provides, never colors you invented.
 7. Lint enforces the color rules (`theme/no-hardcoded-colors`). If lint flags a color, replace it with a token — do not suppress the error. Run checks (`just check`) before finishing.
 
+## Behavioral tests
+
+Interactive UI changes require component tests beside the affected component in `apps/web/src` (`*.test.ts`), using Vitest and Svelte Testing Library. Exercise visible behavior through real UI controls; mock network/auth clients at the boundary. Cover loading, success, failure and overlapping async actions when relevant. Screenshots verify appearance; component tests verify behavior. Run `pnpm check` before finishing; it includes API and UI tests.
+
 ## Talking to the user
 
 The user is a non-technical founder. Present plans and summaries in plain language: what they will see and what changed, not how. Keep file paths, shell commands, branch names, and other jargon out of user-facing text — do the technical work silently.
