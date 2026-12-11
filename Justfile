@@ -66,11 +66,6 @@ destroy stage:
 check:
   pnpm check
 
-# Run API and UI behavior tests
-[group('4. checks')]
-test:
-  pnpm test
-
 # Run oxlint + ESLint (Svelte markup) checks
 [group('4. checks')]
 lint:

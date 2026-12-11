@@ -79,7 +79,6 @@ Run `just` with no arguments to see every recipe, grouped. The most common ones:
 ```sh
 just dev               # run all three apps together (web, api, marketing)
 just check             # typecheck everything and run infrastructure, API and UI tests
-just test              # run API and UI behavior tests
 just lint              # oxlint + ESLint (Svelte markup only)
 just format            # auto-format with oxfmt
 just generate          # generate a new migration from the Drizzle schema
