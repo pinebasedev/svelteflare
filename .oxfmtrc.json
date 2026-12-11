@@ -16,5 +16,5 @@
       }
     }
   ],
-  "ignorePatterns": ["pnpm-lock.yaml", "packages/ui/src/components/**"]
+  "ignorePatterns": ["pnpm-lock.yaml", "packages/ui/src/components/**", ".beads/**"]
 }
