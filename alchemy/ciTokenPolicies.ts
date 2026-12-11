@@ -1,4 +1,4 @@
-import type { Policy } from 'alchemy/Cloudflare/ApiToken';
+import type { Policy } from '@alchemy.run/cloudflare/ApiToken';
 
 /**
  * What the CI token (minted by `alchemy/github.ts`) may do: exactly what

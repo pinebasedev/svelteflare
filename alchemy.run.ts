@@ -1,8 +1,8 @@
 import * as Alchemy from 'alchemy';
 import { ALCHEMY_DEV, Stage } from 'alchemy';
-import * as Cloudflare from 'alchemy/Cloudflare';
-import * as GitHub from 'alchemy/GitHub';
-import * as Stripe from 'alchemy/Stripe';
+import * as Cloudflare from '@alchemy.run/cloudflare';
+import * as GitHub from '@alchemy.run/github';
+import * as Stripe from '@alchemy.run/stripe';
 import * as Output from 'alchemy/Output';
 import * as Config from 'effect/Config';
 import * as Effect from 'effect/Effect';

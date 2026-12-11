@@ -189,9 +189,17 @@ state in Cloudflare.
   site (`workers.dev` is a public suffix, so both share `<account>.workers.dev`), and so are sibling
   subdomains of one domain (`app.` and `api.`). Unrelated domains would make the session cookie
   cross-site, so keep production on one domain.
-- **Patched Alchemy.** Alchemy 2.0.0-beta.79 doesn't expose the Access application's CORS and cookie
-  settings the gated API needs; `patches/alchemy@2.0.0-beta.79.patch` adds them. Upgrading Alchemy
-  fails the install until the patch is redone or dropped (drop it once Alchemy ships the settings).
+
+### Alchemy upgrades
+
+Alchemy and its Cloudflare, GitHub, and Stripe provider packages are pinned to **2.0.0-beta.88**.
+Providers now live in separate `@alchemy.run/*` packages; upgrade them together with `alchemy`,
+and keep `effect` and `@effect/platform-node` on matching versions compatible with that release.
+Cloudflare Access's CORS and cookie settings are supported natively, so no dependency patch is needed.
+The web and marketing apps remain static SvelteKit 2 sites, built with `Cloudflare.Website.StaticSite`.
+
+CI deploys already pass `--yes`, which allows Alchemy to bootstrap or update its remote state store.
+For a manual bootstrap, use `pnpm alchemy state bootstrap --backend cloudflare`.
 
 ## Working with an AI coding agent
 

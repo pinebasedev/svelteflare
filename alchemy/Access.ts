@@ -1,4 +1,4 @@
-import * as Cloudflare from 'alchemy/Cloudflare';
+import * as Cloudflare from '@alchemy.run/cloudflare';
 import * as Config from 'effect/Config';
 import * as Effect from 'effect/Effect';
 import { STRIPE_WEBHOOK_PATH } from '../apps/api/src/helpers/stripe.ts';
@@ -22,8 +22,8 @@ import { APP } from './project.ts';
  * The API also verifies the Access JWT itself (`CF_ACCESS_AUD`, see
  * `apps/api/src/middleware/access-jwt.ts`).
  *
- * These three props come from `patches/alchemy@2.0.0-beta.79.patch`: Alchemy
- * doesn't expose them yet. Drop the patch once it does.
+ * These settings are supported natively by `@alchemy.run/cloudflare`; no
+ * dependency patch is needed.
  *
  * Required on a review-stage deploy (no fallbacks: a placeholder would stand up
  * a gate nobody can log in to):

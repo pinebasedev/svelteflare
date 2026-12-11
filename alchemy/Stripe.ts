@@ -1,5 +1,5 @@
 import { RemovalPolicy } from 'alchemy';
-import * as Stripe from 'alchemy/Stripe';
+import * as Stripe from '@alchemy.run/stripe';
 import { STRIPE_WEBHOOK_PATH } from '../apps/api/src/helpers/stripe.ts';
 import { APP } from './project.ts';
 
