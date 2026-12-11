@@ -42,4 +42,12 @@ Infrastructure lives in `alchemy.run.ts` and `alchemy/` (Alchemy). GitHub Action
 
 ## Commits
 
-Conventional Commits with a required scope, checked by commitlint on every commit: `<type>(<scope>): <short imperative description>`. Types and scopes are in `commitlint.config.js` (scopes: `api`, `web`, `marketing`, `ui`, `alchemy`, `ci`, `db`, `tooling`, `docs`). One logical change per commit; describe the intent, not the files touched, and add a body when a future reader needs the why.
+Conventional Commits, checked by commitlint on every commit: `<type>: <short imperative description>`, with an optional scope (`<type>(<scope>): …`) when it helps. Types follow `@commitlint/config-conventional` (`feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `ci`, `build`, `perf`, …). One logical change per commit; describe the intent, not the files touched, and add a body when a future reader needs the why.
+
+## Working in a sandbox
+
+Agents may work in a sandbox with only this repository: no `.env`, no secrets, no Cloudflare login, no Docker services. Everything you need works there:
+
+- `pnpm check` type-checks every app and the Alchemy stack, and runs the stack's, API, and UI tests. It needs no environment values or network services. Run it before finishing.
+- `pnpm dev` runs entirely locally: marketing on http://localhost:9001, the web app on http://localhost:9002, and the API on http://localhost:9003, with a local D1 database, R2 bucket, and email. Optional features (Stripe, Google sign-in) stay off without their keys.
+- Never deploy or destroy a stage (`pnpm run deploy`, `just deploy`, `pnpm run destroy`); GitHub Actions deploys.
