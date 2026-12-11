@@ -49,7 +49,7 @@ packages/
 
 ## Requirements
 
-- [Node 24](https://nodejs.org) (see `.nvmrc`)
+- [Node 26](https://nodejs.org) (see `.nvmrc`; 24 or newer works)
 - [pnpm](https://pnpm.io) — the exact version is pinned via `packageManager` and Corepack
 - [just](https://github.com/casey/just) — task runner used for all common commands
 - A [Cloudflare](https://dash.cloudflare.com) account (free tier is enough). `pnpm dev` runs
