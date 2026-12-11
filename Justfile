@@ -61,10 +61,15 @@ destroy stage:
 #                          4. QUALITY CHECKS                          #
 # ================================================================= #
 
-# Typecheck the monorepo and the Alchemy stack, and run the stack's tests
+# Typecheck the monorepo and Alchemy, and run infrastructure, API and UI tests
 [group('4. checks')]
 check:
   pnpm check
+
+# Run API and UI behavior tests
+[group('4. checks')]
+test:
+  pnpm test
 
 # Run oxlint + ESLint (Svelte markup) checks
 [group('4. checks')]

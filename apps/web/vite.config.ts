@@ -1,7 +1,8 @@
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
 import Icons from 'unplugin-icons/vite';
-import { defineConfig } from 'vite';
+import { svelteTesting } from '@testing-library/svelte/vite';
+import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   server: {
@@ -14,9 +15,16 @@ export default defineConfig({
   },
   plugins: [
     sveltekit(),
+    svelteTesting(),
     tailwindcss(),
     Icons({
       compiler: 'svelte'
     })
-  ]
+  ],
+  test: {
+    environment: 'jsdom',
+    include: ['src/**/*.{test,spec}.{js,ts}'],
+    setupFiles: ['./src/test/setup.ts'],
+    clearMocks: true
+  }
 });

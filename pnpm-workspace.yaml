@@ -28,3 +28,5 @@ minimumReleaseAgeExclude:
   - hono@4.13.9
   - magic-string@1.4.2
   - node-releases@2.0.57
+  - '@testing-library/user-event@14.6.15'
+  - jsdom@31.2.0
