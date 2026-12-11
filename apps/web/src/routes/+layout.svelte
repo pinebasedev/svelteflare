@@ -1,20 +1,15 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { PUBLIC_APP_URL } from '$env/static/public';
-	import { settings } from '$lib/state/settings.svelte';
-	import { Button } from '@repo/ui';
+	import ColorModeMenu from '$lib/components/ColorModeMenu.svelte';
 	import { Toaster, Tooltip } from '@repo/ui';
-	import MoonIcon from '~icons/lucide/moon';
-	import SunIcon from '~icons/lucide/sun';
-	import { mode, ModeWatcher } from 'mode-watcher';
+	import { ModeWatcher } from 'mode-watcher';
 	import '../main.css';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
 
 	const children_render = $derived(children);
-
-	const toggleMode = () => settings.setColorMode(mode.current === 'dark' ? 'light' : 'dark');
 </script>
 
 <svelte:head>
@@ -43,13 +38,7 @@
 <ModeWatcher />
 <div class="relative flex h-svh flex-col justify-center overflow-hidden bg-background">
 	<div class="absolute top-3 right-3 z-50">
-		<Button.Root variant="ghost" size="icon" onclick={toggleMode} aria-label="Toggle color mode">
-			{#if mode.current === 'dark'}
-				<SunIcon class="size-4" />
-			{:else}
-				<MoonIcon class="size-4" />
-			{/if}
-		</Button.Root>
+		<ColorModeMenu />
 	</div>
 	<Tooltip.Provider>
 		{@render children_render?.()}
