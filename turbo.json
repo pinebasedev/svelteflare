@@ -12,7 +12,7 @@
       "cache": false
     },
     "check": {
-      "dependsOn": ["clean", "^check"],
+      "dependsOn": ["^check"],
       "cache": false,
       "inputs": ["$TURBO_DEFAULT$"],
       "outputs": []
