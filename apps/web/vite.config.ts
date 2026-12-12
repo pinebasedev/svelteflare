@@ -3,8 +3,21 @@ import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
 import Icons from 'unplugin-icons/vite';
-import { svelteTesting } from '@testing-library/svelte/vite';
+import { existsSync } from 'node:fs';
+import { chromium } from 'playwright';
+import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
+
+const SYSTEM_CHROMIUM = '/usr/bin/chromium';
+
+// Prefer Playwright's own Chromium; fall back to the system Chromium when Playwright's is not installed.
+function chromiumLaunchOptions() {
+  if (existsSync(chromium.executablePath())) return {};
+  if (existsSync(SYSTEM_CHROMIUM)) return { executablePath: SYSTEM_CHROMIUM };
+  throw new Error(
+    'No Chromium found for component tests. Install it with: pnpm --filter @repo/web exec playwright install --with-deps chromium'
+  );
+}
 
 export default defineConfig({
   server: {
@@ -29,16 +42,37 @@ export default defineConfig({
       }),
       paths: { relative: false }
     }),
-    svelteTesting(),
     tailwindcss(),
     Icons({
       compiler: 'svelte'
     })
   ],
   test: {
-    environment: 'jsdom',
-    include: ['src/**/*.{test,spec}.{js,ts}'],
-    setupFiles: ['./src/test/setup.ts'],
-    clearMocks: true
+    clearMocks: true,
+    expect: { requireAssertions: true },
+    projects: [
+      {
+        extends: './vite.config.ts',
+        test: {
+          name: 'client',
+          browser: {
+            enabled: true,
+            provider: playwright({ launchOptions: chromiumLaunchOptions() }),
+            instances: [{ browser: 'chromium', headless: true }]
+          },
+          include: ['src/**/*.svelte.{test,spec}.{js,ts}'],
+          exclude: ['src/lib/server/**']
+        }
+      },
+      {
+        extends: './vite.config.ts',
+        test: {
+          name: 'server',
+          environment: 'node',
+          include: ['src/**/*.{test,spec}.{js,ts}'],
+          exclude: ['src/**/*.svelte.{test,spec}.{js,ts}']
+        }
+      }
+    ]
   }
 });
