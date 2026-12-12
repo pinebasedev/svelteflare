@@ -17,7 +17,7 @@ If `start` returns a cleanup function, it will be called when the effect is dest
 If `subscribe` is called in multiple effects, `start` will only be called once as long as the effects
 are active, and the returned teardown function will only be called when all effects are destroyed.
 
-It's best understood with an example. Here's an implementation of [`MediaQuery`](/docs/svelte/svelte-reactivity#MediaQuery):
+It's best understood with an example. Here's an implementation of [`MediaQuery`](https://svelte.dev/docs/svelte/svelte-reactivity/llms.txt#MediaQuery):
 
 ```js
 // @errors: 7031
@@ -25,28 +25,28 @@ import { createSubscriber } from 'svelte/reactivity';
 import { on } from 'svelte/events';
 
 export class MediaQuery {
-  #query;
-  #subscribe;
+	#query;
+	#subscribe;
 
-  constructor(query) {
-    this.#query = window.matchMedia(`(${query})`);
+	constructor(query) {
+		this.#query = window.matchMedia(`(${query})`);
 
-    this.#subscribe = createSubscriber((update) => {
-      // when the `change` event occurs, re-run any effects that read `this.current`
-      const off = on(this.#query, 'change', update);
+		this.#subscribe = createSubscriber((update) => {
+			// when the `change` event occurs, re-run any effects that read `this.current`
+			const off = on(this.#query, 'change', update);
 
-      // stop listening when all the effects are destroyed
-      return () => off();
-    });
-  }
+			// stop listening when all the effects are destroyed
+			return () => off();
+		});
+	}
 
-  get current() {
-    // This makes the getter reactive, if read in an effect
-    this.#subscribe();
+	get current() {
+		// This makes the getter reactive, if read in an effect
+		this.#subscribe();
 
-    // Return the current state of the query, whether or not we're in an effect
-    return this.#query.matches;
-  }
+		// Return the current state of the query, whether or not we're in an effect
+		return this.#query.matches;
+	}
 }
 ```
 

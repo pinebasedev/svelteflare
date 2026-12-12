@@ -28,7 +28,7 @@ The user is a non-technical founder. Present plans and summaries in plain langua
 
 ## Deep-dive skills
 
-Detailed guides live in `.agents/skills/`; read the relevant one before working in its area:
+Detailed guides live in `.agents/skills/` (also available to Claude Code as `.claude/skills`, a symlink); read the relevant one before working in its area:
 
 - `project-orientation` — repo map, commands, where things live
 - `build-feature` — end-to-end workflow for adding a feature
@@ -37,6 +37,8 @@ Detailed guides live in `.agents/skills/`; read the relevant one before working 
 - `auth-db-billing` — Better Auth, Drizzle/D1, Stripe
 - `svelte-core-bestpractices` — Svelte 5 runes idioms
 - `svelte-code-writer` — Svelte docs lookup and autofixer CLI
+
+**Docs lookup:** SvelteKit 3 is newer than most models' training data. When unsure about a Svelte or SvelteKit API, don't guess — fetch its page from svelte.dev in its `llms.txt` form. The index is https://svelte.dev/llms.txt; each docs page has an `llms.txt` form (e.g. https://svelte.dev/docs/svelte/$state/llms.txt, https://svelte.dev/docs/kit/load/llms.txt).
 
 Infrastructure lives in `alchemy.run.ts` and `alchemy/` (Alchemy). GitHub Actions deploys it: a `pr-{number}` preview per pull request into `staging`, `staging` on merge into `staging`, `prod` on merge into `main`. A new binding goes in `alchemy/Api.ts` and, by hand, in `AppBindings` (`apps/api/src/types.d.ts`).
 
