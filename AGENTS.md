@@ -14,7 +14,7 @@ The app has a founder-approved theme. All UI you build must look like it belongs
    - Named CSS colors (`color: red`) or classes for tokens that don't exist in `global.css`
 3. Dark mode works automatically through the tokens. Do not write `dark:` color overrides in feature code.
 4. Never recreate buttons, inputs, selects, textareas, dialogs, or other controls with raw markup. Never import `bits-ui`, `formsnap`, or icon packages directly — icons come from `~icons/lucide/<name>` via unplugin-icons.
-5. Before assuming a component is missing, read the export list in `packages/ui/src/index.ts` (~57 components exist). Before assuming a token is missing, read the `:root` block of `packages/ui/src/global.css`. If a primitive truly is missing: `pnpm --filter @repo/ui ui:add <name>`, export it from `packages/ui/src/index.ts`, import it via `@repo/ui`.
+5. Before assuming a component is missing, read the export list in `packages/ui/src/index.ts` (56 components exist). Before assuming a token is missing, read the `:root` block of `packages/ui/src/global.css`. If a primitive truly is missing: `pnpm --filter @repo/ui ui:add <name>`, export it from `packages/ui/src/index.ts`, import it via `@repo/ui`.
 6. `packages/ui/src/global.css` and `packages/ui/src/components` are THEME-OWNED. Do not edit them during feature work. Change them only when the user explicitly asks to change the theme or brand, through the theme workflow — and then use the exact colors the user provides, never colors you invented.
 7. Lint enforces the color rules (`theme/no-hardcoded-colors`). If lint flags a color, replace it with a token — do not suppress the error. Run checks (`just check`) before finishing.
 

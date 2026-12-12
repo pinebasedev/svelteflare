@@ -26,17 +26,17 @@ import z from 'zod';
 export const profileFormSchema = z.object({
   name: z
     .string()
-    .min(2, { message: 'Name must be at least 2 characters.' })
-    .max(50, { message: 'Name must be under 50 characters.' })
+    .min(2, { error: 'Name must be at least 2 characters.' })
+    .max(50, { error: 'Name must be under 50 characters.' })
     .trim(),
-  email: z.email({ message: 'Please enter a valid email address.' }).trim(),
-  bio: z.string().max(500, { message: 'Bio must be under 500 characters.' }).optional()
+  email: z.email({ error: 'Please enter a valid email address.' }).trim(),
+  bio: z.string().max(500, { error: 'Bio must be under 500 characters.' }).optional()
 });
 
 export type ProfileFormSchema = typeof profileFormSchema;
 ```
 
-Use `z.email()` (not `z.string().email()`) — this project runs Zod v4. Cross-field validation uses `.refine()`:
+Use `z.email()` (not `z.string().email()`) — this project runs Zod v4. Custom messages use `{ error: '...' }`; the older `{ message }` still works in Zod 4 but is deprecated. Cross-field validation uses `.refine()`:
 
 ```ts
 export const changePasswordSchema = z
@@ -45,7 +45,7 @@ export const changePasswordSchema = z
     confirmPassword: z.string()
   })
   .refine((d) => d.password === d.confirmPassword, {
-    message: "Passwords don't match.",
+    error: "Passwords don't match.",
     path: ['confirmPassword']
   });
 ```
@@ -66,18 +66,21 @@ export const changePasswordSchema = z
   const form = superForm(defaults(initialData, zod4(profileFormSchema)), {
     SPA: true,
     validators: zod4Client(profileFormSchema),
-    validationMethod: 'onsubmit',   // validate on blur for better UX on longer forms
+    validationMethod: 'onsubmit',
     async onUpdate({ form }) {
       if (!form.valid) return;
 
       try {
-        const { error } = await apiFetch('/v1/profile', {
+        // `/profile` is a hypothetical endpoint. apiFetch is the raw helper (path is relative to /v1,
+        // body must be a string). Once the route exists in the API, prefer the typed `apiClient`.
+        const res = await apiFetch('/profile', {
           method: 'PUT',
-          body: form.data
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(form.data)
         });
 
-        if (error) {
-          toast.error(error.message ?? 'Could not save profile. Please try again.');
+        if (!res.ok) {
+          toast.error('Could not save profile. Please try again.');
           return;
         }
 
@@ -120,9 +123,9 @@ export const changePasswordSchema = z
 
 ## Key rules
 
-**Always use `zod4` / `zod4Client`** (not the older `zod` / `zodClient` adapters) — the project uses Zod v4.
+**Always use `zod4` / `zod4Client`** (not the older `zod` / `zodClient` adapters) — the project uses Zod v4. Superforms 3.1 also offers them as a direct import, `sveltekit-superforms/adapters/zod4`; that subpath exports them under the names `zod` / `zodClient`. This codebase uses the `sveltekit-superforms/adapters` import with the `zod4` names.
 
-**SPA mode is mandatory**: never add `+page.server.ts` with form actions. All submission logic goes in `onUpdate`.
+**SPA mode is mandatory**: never add `+page.server.ts` with form actions. All submission logic goes in `onUpdate`. Which client to call: `authClient` for auth and billing actions (it returns `{ data, error }`, as `LoginForm.svelte` does); `apiClient` (typed) or `apiFetch` (raw) for the app's own API routes (both return a `Response`; check `res.ok`).
 
 **Check validity first**: `if (!form.valid) return;` at the top of `onUpdate` before any async work.
 
@@ -140,7 +143,7 @@ import { defaults, superForm } from 'sveltekit-superforms';
 import { zod4, zod4Client } from 'sveltekit-superforms/adapters';
 ```
 
-`Form` exports: `Form.Field`, `Form.Control`, `Form.Label`, `Form.FieldErrors`, `Form.Description`, `Form.Fieldset`, `Form.Legend`
+`Form` exports: `Form.Field`, `Form.Control`, `Form.Label`, `Form.FieldErrors`, `Form.Description`, `Form.Fieldset`, `Form.Legend`, `Form.ElementField`, `Form.Button`
 
 ## validationMethod options
 
@@ -208,6 +211,8 @@ When embedding a form inside a Dialog, the form setup is identical — just plac
 
 ## Common field types
 
+These snippets sit inside `Form.Control`'s `children` snippet, where `props` comes from. Import what you use from `@repo/ui` (`Input`, `Textarea`, `Select`, …).
+
 ```svelte
 <!-- Text -->
 <Input.Root bind:value={$formData.name} type="text" {...props} />
@@ -218,15 +223,15 @@ When embedding a form inside a Dialog, the form setup is identical — just plac
 <!-- Password -->
 <Input.Root bind:value={$formData.password} type="password" {...props} />
 
-<!-- Number (after installing input or using native) -->
+<!-- Number -->
 <Input.Root bind:value={$formData.age} type="number" {...props} />
 
-<!-- Textarea (install shadcn textarea first if needed) -->
-<Textarea bind:value={$formData.bio} {...props} />
+<!-- Textarea (exported as a namespace: Textarea.Root) -->
+<Textarea.Root bind:value={$formData.bio} {...props} />
 
-<!-- Select (install shadcn select first) -->
-<Select.Root bind:value={$formData.role}>
-  <Select.Trigger {...props}><Select.Value /></Select.Trigger>
+<!-- Select (bits-ui 2: type="single" is required; write the trigger's text yourself) -->
+<Select.Root type="single" bind:value={$formData.role}>
+  <Select.Trigger {...props}>{$formData.role || 'Choose a role'}</Select.Trigger>
   <Select.Content>
     <Select.Item value="admin">Admin</Select.Item>
     <Select.Item value="member">Member</Select.Item>
@@ -234,14 +239,12 @@ When embedding a form inside a Dialog, the form setup is identical — just plac
 </Select.Root>
 ```
 
-All form controls come from `@repo/ui` — never write raw `<textarea>`, `<select>`, `<input>`, or checkbox markup, even as a stopgap. Check `packages/ui/src/index.ts` first: most controls (including Textarea, Select, Checkbox) are already exported. Only if one is genuinely missing, install it:
+All form controls come from `@repo/ui` — never write raw `<textarea>`, `<select>`, `<input>`, or checkbox markup, even as a stopgap. Check `packages/ui/src/index.ts` first: every control used here (Input, Textarea, Select, NativeSelect, Checkbox, Switch, RadioGroup, …) is already exported. Only if one is genuinely missing, install it:
 
 ## Installing missing shadcn components
 
 ```bash
-pnpm --filter @repo/ui ui:add textarea
-pnpm --filter @repo/ui ui:add select
-pnpm --filter @repo/ui ui:add checkbox
+pnpm --filter @repo/ui ui:add <component-name>
 ```
 
 Then export from `packages/ui/src/index.ts` and import via `@repo/ui`.

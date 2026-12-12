@@ -32,14 +32,14 @@ apps/api/src/
     auth.ts             ← authMiddleware — resolves session on every request
     authorization.ts    ← requireAuthenticated, requireEntitled
     subscription.ts     ← subscriptionMiddleware — resolves isEntitled
-    rateLimit.ts        ← rate limits differ by subscription tier
+    rate-limit.ts       ← rate limits differ by subscription tier
   routes/
-    index.ts            ← route groups (public / authenticated / admin)
+    index.ts            ← createAppRoutes: base middleware + route groups (public / authenticated)
     auth.ts             ← passes all /v1/auth/* to Better Auth handler
 
 apps/web/src/lib/
   authClient.ts         ← Better Auth client (browser-side)
-  api.ts                ← Hono RPC client (hc<AppType>)
+  api.ts                ← Hono RPC client (createApiClient / apiClient, hc<AppType>) + apiFetch
 ```
 
 ---
@@ -48,12 +48,12 @@ apps/web/src/lib/
 
 ### How auth is initialized
 
-`getAuth(db, env)` in `apps/api/src/auth.ts` is a singleton factory. It takes the Drizzle DB instance and Cloudflare env bindings. Never call `betterAuth()` directly in a route — always use `getAuth`.
+`getAuth(db, env)` in `apps/api/src/auth.ts` is a singleton factory (it caches the first instance). It takes the Drizzle DB instance and Cloudflare env bindings. Never call `betterAuth()` directly in a route — always use `getAuth`.
 
 Active plugins:
 
 - `emailOTP` — 6-digit OTP for email verification, 15-min expiry
-- `@better-auth/stripe` — creates Stripe customer on signup, manages subscriptions
+- `@better-auth/stripe` — creates Stripe customer on signup, manages subscriptions. Only enabled when `STRIPE_SECRET_KEY` is set. The Stripe API version is pinned in the `new Stripe(..., { apiVersion })` call in `auth.ts` (currently `2026-11-18.endive`); when you upgrade the `stripe` SDK, move that pin to the version the new SDK's types expect (the type-check fails if they differ).
 - Email/password (requires email verification before login)
 - Google OAuth (`disableImplicitSignUp: true` — must sign up first)
 
@@ -69,7 +69,7 @@ c.get('session'); // Session object | null
 c.get('db'); // Drizzle DB instance (set here for convenience)
 ```
 
-`subscriptionMiddleware` runs after `authMiddleware` on authenticated route groups and adds:
+`subscriptionMiddleware` also runs on every request, right after `authMiddleware`, in the base route middleware of `routes/index.ts` (not just on authenticated groups), and adds:
 
 ```ts
 c.get('isEntitled'); // boolean — active or trialing subscription
@@ -78,25 +78,27 @@ c.get('activeSubscription'); // subscription object | null
 
 ### Protecting routes
 
-Routes are organized in groups in `apps/api/src/routes/index.ts`. Apply middleware at the group level, not per-route:
+Routes are organized in groups inside `createAppRoutes` in `apps/api/src/routes/index.ts`. The base middleware (timeout, CORS, Access JWT, body limit, `authMiddleware`, `subscriptionMiddleware`, rate limit) already runs on everything, so groups only add the guard. Apply the guard at the group level, not per-route. The `/v1` prefix is not in these files: `createApp` in `apps/api/src/index.ts` mounts everything with `app.route('/v1', ...)`.
 
 ```ts
 // Public — no auth required
-app.route('/v1/public', publicRoutes);
+const publicRoutes = new Hono<AppEnv>()
+  .route('/health', healthRoutes)
+  .route('/access', accessRoutes)
+  .route('/widgets-public', myPublicRoutes); // add here
 
-// Authenticated — session required
-const authRoutes = new Hono()
-  .use(requireAuthenticated) // 401 if no session
-  .use(subscriptionMiddleware);
-authRoutes.route('/', myAuthenticatedRoutes);
+// Authenticated — session required (requireAuthenticated returns 401 without a session)
+const authenticatedRoutes = new Hono<AppEnv>()
+  .use('*', every(requireAuthenticated))
+  .route('/widgets', widgetRoutes); // add here
 
-// Entitled — active subscription required
-const premiumRoutes = new Hono()
-  .use(requireAuthenticated)
-  .use(subscriptionMiddleware)
-  .use(requireEntitled); // 403 if not entitled
-premiumRoutes.route('/', myPremiumRoutes);
+// Entitled — active subscription required (requireEntitled returns 403 if not entitled)
+const entitledRoutes = new Hono<AppEnv>()
+  .use('*', every(requireAuthenticated, requireEntitled))
+  .route('/premium-widgets', premiumWidgetRoutes);
 ```
+
+Mount each group with `.route('/', group)` in `appRoutes`, as the existing two are. A commented-out `entitledRouteMiddleware` in that file marks the spot. The chained `.route(...)` calls matter: they are what puts the route in `AppType`.
 
 `requireAuthenticated` checks `c.get("session")` — returns 401 if missing.
 `requireEntitled` checks `c.get("isEntitled")` — returns 403 if false.
@@ -106,9 +108,17 @@ premiumRoutes.route('/', myPremiumRoutes);
 The SvelteKit layout calls `/v1/access` on every page load and stores the result in `page.data`:
 
 ```ts
-// +layout.ts
-const res = await apiFetch('/v1/access');
-return { user, session, isEntitled, activeSubscription };
+// apps/web/src/routes/+layout.ts
+export const load: LayoutLoad = async ({ fetch, depends }) => {
+  depends('auth:session'); // lets `invalidate('auth:session')` re-run this load
+  const signedOut = { user: null, session: null, activeSubscription: null, isEntitled: false };
+  try {
+    const response = await createApiClient(fetch).access.$get();
+    return response.ok ? { ...signedOut, ...(await response.json()) } : signedOut;
+  } catch {
+    return signedOut;
+  }
+};
 ```
 
 In Svelte components, guard UI with:
@@ -170,7 +180,7 @@ Import every table from `apps/api/src/db/schema.ts`. The app's own tables (`plan
 
 ### Conventions
 
-- All IDs: `text()` with `$defaultFn(() => createId())` (CUID2)
+- IDs: `text('id').primaryKey()`. Better Auth's tables get their IDs from Better Auth itself (generated in `auth-schema.ts`), and the `plan` table's id is a plain text key you set. For your own new tables, `$defaultFn(() => createId())` (CUID2, from `@paralleldrive/cuid2`, which `apps/api` depends on) is a fine choice — it is a convention for new tables, not something existing tables follow
 - All timestamps: `integer()` in SQLite mode (Unix ms), not `timestamp()`
 - Use `drizzle-orm/d1` imports for the D1 dialect
 
@@ -179,6 +189,10 @@ Import every table from `apps/api/src/db/schema.ts`. The app's own tables (`plan
 1. Add the schema definition to `apps/api/src/db/schema.ts`:
 
 ```ts
+import { createId } from '@paralleldrive/cuid2';
+import { user } from './auth-schema';
+// `integer`, `sqliteTable` and `text` are already imported at the top of schema.ts
+
 export const widget = sqliteTable('widget', {
   id: text('id')
     .primaryKey()
@@ -233,28 +247,21 @@ Never call `getDb(c.env)` inside route handlers — it's already set by middlewa
 
 ```ts
 // Insert
-await db.insert(widget).values({ userId: user.id, name: 'My Widget', createdAt: new Date() })
+await db.insert(widget).values({ userId: user.id, name: 'My Widget', createdAt: new Date() });
 
 // Update
-await db.update(widget).set({ name: 'Updated' }).where(eq(widget.id, id))
+await db.update(widget).set({ name: 'Updated' }).where(eq(widget.id, id));
 
 // Delete
-await db.delete(widget).where(eq(widget.id, id))
+await db.delete(widget).where(eq(widget.id, id));
 
-// Transaction
-await db.transaction(async (tx) => {
-  await tx.insert(widget).values(...)
-  await tx.update(user).set(...)
-})
+// Several writes that must succeed or fail together: db.batch (one atomic D1 batch).
+// Do not use db.transaction(): Drizzle's D1 driver sends BEGIN/COMMIT, which D1 does not support.
+await db.batch([
+  db.insert(widget).values({ userId: user.id, name: 'A', createdAt: new Date() }),
+  db.update(widget).set({ name: 'B' }).where(eq(widget.id, id))
+]);
 ```
-
-### Drizzle Studio
-
-```bash
-just studio
-```
-
-Opens a local browser UI for inspecting/editing the D1 database.
 
 ---
 
@@ -292,14 +299,17 @@ import { invalidate } from '$app/navigation';
 await invalidate('auth:session');
 ```
 
-### Customer Portal (web side)
+### Customer Portal and cancelling (web side)
 
 ```ts
-await authClient.subscription.cancel();
-// or navigate to the portal URL returned by the plugin
+// Stripe's billing portal (update card, see invoices, cancel)
+await authClient.subscription.billingPortal({ returnUrl: `${APP_URL}/premium` });
+
+// Cancel directly
+await authClient.subscription.cancel({ returnUrl: `${APP_URL}/premium` });
 ```
 
-The plugin manages the portal URL — no custom route needed.
+The plugin creates the Stripe portal session — no custom route needed.
 
 ### Adding a new plan
 
@@ -351,14 +361,15 @@ The `EMAIL` binding is a `SendEmail` service (Cloudflare Email Service), and it'
 
 ### Hono RPC type safety
 
-The web app imports `AppType` directly from the API source to get end-to-end typed API calls:
+The web app imports the API's `AppType` straight from the API source (a type-only relative import) to get end-to-end typed API calls:
 
 ```ts
 // apps/web/src/lib/api.ts
 import { hc } from 'hono/client';
-import type { AppType } from 'api/src/index';
+import type { AppType } from '../../../api/src/index.js';
 
-const client = hc<AppType>(API_BASE_URL);
+export const createApiClient = (fetchImpl: typeof fetch = fetch) =>
+  hc<AppType>(API_BASE_URL, { fetch: fetchImpl, init: { credentials: 'include' } });
 ```
 
-When you add a new Hono route, export its type through `AppType` so the web client stays typed automatically.
+`AppType` is `typeof defaultRoutes` — the routes from `createAppRoutes()`, without the `/v1` prefix (the client's base URL already ends in `/v1`). A route shows up in the typed client automatically once it is chained with `.route(...)` into the groups in `routes/index.ts`; use `createApiClient(fetch)` inside `load` functions and the ready-made `apiClient` elsewhere.
