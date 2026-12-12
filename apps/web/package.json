@@ -7,9 +7,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf .svelte-kit",
-    "test": "PUBLIC_APP_URL= PUBLIC_API_URL= svelte-kit sync && PUBLIC_APP_URL= PUBLIC_API_URL= vitest run",
-    "test:watch": "PUBLIC_APP_URL= PUBLIC_API_URL= svelte-kit sync && PUBLIC_APP_URL= PUBLIC_API_URL= vitest",
-    "check": "PUBLIC_APP_URL= PUBLIC_API_URL= PUBLIC_BETTER_AUTH_URL= PUBLIC_GOOGLE_CLIENT_ID= svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "test": "svelte-kit sync && vitest run",
+    "test:watch": "svelte-kit sync && vitest",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "lint": "oxlint && eslint \"src/**/*.svelte\""
   },
   "devDependencies": {
