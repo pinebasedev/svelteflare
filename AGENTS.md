@@ -14,13 +14,13 @@ The app has a founder-approved theme. All UI you build must look like it belongs
    - Named CSS colors (`color: red`) or classes for tokens that don't exist in `global.css`
 3. Dark mode works automatically through the tokens. Do not write `dark:` color overrides in feature code.
 4. Never recreate buttons, inputs, selects, textareas, dialogs, or other controls with raw markup. Never import `bits-ui`, `formsnap`, or icon packages directly — icons come from `~icons/lucide/<name>` via unplugin-icons.
-5. Before assuming a component is missing, read the export list in `packages/ui/src/index.ts` (~57 components exist). Before assuming a token is missing, read the `:root` block of `packages/ui/src/global.css`. If a primitive truly is missing: `pnpm --filter @repo/ui ui:add <name>`, export it from `packages/ui/src/index.ts`, import it via `@repo/ui`.
+5. Before assuming a component is missing, read the export list in `packages/ui/src/index.ts` (56 components exist). Before assuming a token is missing, read the `:root` block of `packages/ui/src/global.css`. If a primitive truly is missing: `pnpm --filter @repo/ui ui:add <name>`, export it from `packages/ui/src/index.ts`, import it via `@repo/ui`.
 6. `packages/ui/src/global.css` and `packages/ui/src/components` are THEME-OWNED. Do not edit them during feature work. Change them only when the user explicitly asks to change the theme or brand, through the theme workflow — and then use the exact colors the user provides, never colors you invented.
 7. Lint enforces the color rules (`theme/no-hardcoded-colors`). If lint flags a color, replace it with a token — do not suppress the error. Run checks (`just check`) before finishing.
 
 ## Behavioral tests
 
-Interactive UI changes require component tests beside the affected component in `apps/web/src` (`*.test.ts`), using Vitest and Svelte Testing Library. Exercise visible behavior through real UI controls; mock network/auth clients at the boundary. Cover loading, success, failure and overlapping async actions when relevant. Screenshots verify appearance; component tests verify behavior. Run `pnpm check` before finishing; it includes API and UI tests.
+Interactive UI changes require component tests beside the affected component in `apps/web/src` (`*.svelte.test.ts`, which runs in headless Chromium), using Vitest browser mode and `vitest-browser-svelte` (`render` from `vitest-browser-svelte`; `page` and `userEvent` from `vitest/browser`; and retrying `await expect.element(...)` assertions). Other `*.test.ts` files run in Node. Exercise visible behavior through real UI controls; mock network/auth clients at the boundary. Cover loading, success, failure and overlapping async actions when relevant. Screenshots verify appearance; component tests verify behavior. On a new machine, install the browser once with `pnpm --filter @repo/web exec playwright install --with-deps chromium`; without it the tests use the system Chromium at `/usr/bin/chromium` when present (as in the sandbox) and otherwise fail with install instructions. Run `pnpm check` before finishing; it includes API and UI tests.
 
 ## Talking to the user
 
@@ -28,7 +28,7 @@ The user is a non-technical founder. Present plans and summaries in plain langua
 
 ## Deep-dive skills
 
-Detailed guides live in `.agents/skills/`; read the relevant one before working in its area:
+Detailed guides live in `.agents/skills/` (also available to Claude Code as `.claude/skills`, a symlink); read the relevant one before working in its area:
 
 - `project-orientation` — repo map, commands, where things live
 - `build-feature` — end-to-end workflow for adding a feature
@@ -37,6 +37,8 @@ Detailed guides live in `.agents/skills/`; read the relevant one before working 
 - `auth-db-billing` — Better Auth, Drizzle/D1, Stripe
 - `svelte-core-bestpractices` — Svelte 5 runes idioms
 - `svelte-code-writer` — Svelte docs lookup and autofixer CLI
+
+**Docs lookup:** SvelteKit 3 is newer than most models' training data. When unsure about a Svelte or SvelteKit API, don't guess — fetch its page from svelte.dev in its `llms.txt` form. The index is https://svelte.dev/llms.txt; each docs page has an `llms.txt` form (e.g. https://svelte.dev/docs/svelte/$state/llms.txt, https://svelte.dev/docs/kit/load/llms.txt).
 
 Infrastructure lives in `alchemy.run.ts` and `alchemy/` (Alchemy). GitHub Actions deploys it: a `pr-{number}` preview per pull request into `staging`, `staging` on merge into `staging`, `prod` on merge into `main`. A new binding goes in `alchemy/Api.ts` and, by hand, in `AppBindings` (`apps/api/src/types.d.ts`).
 

@@ -9,6 +9,7 @@ package
 .dev.vars
 .dev.vars.*
 !.env.example
+!/apps/web/.env.test
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 dist

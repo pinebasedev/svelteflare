@@ -31,7 +31,7 @@ export const getAuth = (
   const stripePlugin = env.STRIPE_SECRET_KEY
     ? stripe({
         stripeClient: new Stripe(env.STRIPE_SECRET_KEY, {
-          apiVersion: "2026-08-26.dahlia"
+          apiVersion: "2026-11-18.endive"
         }),
         stripeWebhookSecret: env.STRIPE_WEBHOOK_SECRET,
         createCustomerOnSignUp: true,

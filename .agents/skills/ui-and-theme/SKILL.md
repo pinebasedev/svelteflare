@@ -74,36 +74,19 @@ Read `packages/ui/src/index.ts` for the current list — 56 components are alrea
 
 ### Installing a missing component
 
-Use the official shadcn-svelte CLI, run from the `packages/ui` directory:
-
-```bash
-cd packages/ui && pnpm dlx shadcn-svelte@latest add <component-name>
-# e.g.:
-cd packages/ui && pnpm dlx shadcn-svelte@latest add table
-cd packages/ui && pnpm dlx shadcn-svelte@latest add dialog
-cd packages/ui && pnpm dlx shadcn-svelte@latest add select
-cd packages/ui && pnpm dlx shadcn-svelte@latest add dropdown-menu
-cd packages/ui && pnpm dlx shadcn-svelte@latest add avatar
-cd packages/ui && pnpm dlx shadcn-svelte@latest add separator
-cd packages/ui && pnpm dlx shadcn-svelte@latest add sheet
-cd packages/ui && pnpm dlx shadcn-svelte@latest add tabs
-```
-
-Or via the monorepo script shortcut (same thing):
+Only for a primitive that is not in the export list. Use the monorepo script, which runs the official shadcn-svelte CLI in `packages/ui`:
 
 ```bash
 pnpm --filter @repo/ui ui:add <component-name>
 ```
 
-After installing, export the new component from `packages/ui/src/index.ts`:
+After installing, export the new component from `packages/ui/src/index.ts` (match the existing lines):
 
 ```ts
-export * as Dialog from './components/ui/dialog/index.js';
-export * as Table from './components/ui/table/index.js';
-// etc.
+export * as <Name> from './components/ui/<component-name>/index.js';
 ```
 
-Then import in any page/component via `import { Dialog, Table } from '@repo/ui'`.
+Then import it in any page/component via `import { <Name> } from '@repo/ui'`.
 
 ### Button variants
 
@@ -167,7 +150,7 @@ This table is a summary — the authoritative token list is the `:root` block of
 
 **⚠️ Theme work only — not feature work.** `packages/ui/src/global.css` and `packages/ui/src/components` are theme-owned. Edit them ONLY when the user explicitly asks to change the theme or brand through the theme workflow, never as a side effect of building a feature. A complete Custom design must meaningfully restyle `global.css` and every visual component `.svelte` file while preserving exports, props, events, accessibility, state, and behavior. Comments, whitespace, and equivalent no-op changes do not count. During feature work, use existing tokens exclusively. Never invent color values: use the exact values the user provides, or show options and let them choose.
 
-Before Custom design approval, run the app and review the actual feature and existing product surfaces at `http://localhost:9002` across interactions, responsive states, and light/dark appearance. Do not create a separate theme showcase route. The MCP finalization gate independently compares every visual component with the pre-design baseline and rejects incomplete code coverage.
+Before Custom design approval, run the app and review the actual feature and existing product surfaces at `http://localhost:9002` across interactions, responsive states, and light/dark appearance. Do not create a separate theme showcase route.
 
 Tokens live in `packages/ui/src/global.css`. Edit `:root` (light) and `.dark` blocks using oklch values.
 
@@ -204,7 +187,7 @@ Mode is managed by `mode-watcher` (already wired in the root layout).
 ```svelte
 <script lang="ts">
   import { mode, ModeWatcher } from 'mode-watcher'
-  import { settings } from '$lib/state/settings.svelte'
+  import { settings } from '#lib/state/settings.svelte.ts'
 
   const toggle = () => settings.setColorMode(mode.current === 'dark' ? 'light' : 'dark')
 </script>
@@ -245,14 +228,14 @@ import { Moon } from 'lucide-svelte'   // ❌ wrong package
 
 ## Forms
 
-Uses sveltekit-superforms + formsnap + zod. See `build-feature` skill for the full pattern. Quick reference:
+Uses sveltekit-superforms + formsnap + zod. See the `forms` skill for the full pattern. Quick reference:
 
 ```svelte
 <Form.Field {form} name="email">
   <Form.Control>
     {#snippet children({ props })}
       <Form.Label>Email</Form.Label>
-      <Input {...props} type="email" bind:value={$formData.email} />
+      <Input.Root {...props} type="email" bind:value={$formData.email} />
     {/snippet}
   </Form.Control>
   <Form.FieldErrors />
@@ -292,7 +275,7 @@ Uses sveltekit-superforms + formsnap + zod. See `build-feature` skill for the fu
 </section>
 ```
 
-### Data table (after installing `table` component)
+### Data table (`Table` is already exported from `@repo/ui`)
 
 ```svelte
 <Table.Root>
@@ -321,7 +304,7 @@ Uses sveltekit-superforms + formsnap + zod. See `build-feature` skill for the fu
 
 ```svelte
 <script lang="ts">
-  import { Dialog } from '@repo/ui'
+  import { Button, Dialog } from '@repo/ui'
   let open = $state(false)
 </script>
 

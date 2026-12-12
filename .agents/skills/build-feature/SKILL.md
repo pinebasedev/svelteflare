@@ -12,7 +12,7 @@ description: >
 
 # Build Feature
 
-Orchestrate new feature work in this Svelte 5 + Hono monorepo on Cloudflare. The app has two deployed layers — `apps/api` (Hono worker, Cloudflare Workers) and `apps/web` (SvelteKit SPA, Cloudflare Pages) — plus shared `packages/ui`. Most features touch more than one layer; the value of this skill is coordinating them in the right order.
+Orchestrate new feature work in this Svelte 5 + Hono monorepo on Cloudflare. The app has two deployed layers — `apps/api` (Hono worker, Cloudflare Workers) and `apps/web` (SvelteKit SPA, built to static files and served by a Cloudflare Worker with static assets) — plus shared `packages/ui`. Most features touch more than one layer; the value of this skill is coordinating them in the right order.
 
 ## Step 1: Classify the feature
 
@@ -46,7 +46,7 @@ Before writing code, work out the exact files to create or modify, then present 
 ```
 Internal plan (not shown to the user):
 1. apps/api/src/db/schema.ts — add `note` table
-2. Run: pnpm --filter api generate:db  (new migration)
+2. Run: pnpm --filter @repo/api generate:db  (new migration)
 3. apps/api/src/routes/notes.ts — create CRUD route
 4. apps/api/src/routes/index.ts — register /v1/notes
 5. apps/web/src/lib/forms/note-schema.ts — Zod schema
@@ -65,18 +65,18 @@ Only proceed past this step once the user agrees.
 ### Adding a DB table
 
 1. Add to `apps/api/src/db/schema.ts` using drizzle-orm's `sqliteTable`
-2. Generate migration: `pnpm --filter api generate:db`
+2. Generate migration: `just generate` (same as `pnpm --filter @repo/api generate:db`)
 3. Apply locally: restart `pnpm dev` (it applies pending migrations on start)
 
 ### Adding a route
 
 1. Create `apps/api/src/routes/<name>.ts` — export a Hono router
-2. Register in `apps/api/src/routes/index.ts` under `/v1/<name>`
+2. Register in `apps/api/src/routes/index.ts` (inside `createAppRoutes`, e.g. `.route('/<name>', noteRoutes)` on `publicRoutes` or `authenticatedRoutes`); the `/v1` prefix is added where `createApp` mounts the routes in `apps/api/src/index.ts`
 3. Apply the right guard:
-   - Public: no middleware
-   - Auth required: `requireAuthenticated`
-   - Subscription required: `requireEntitled`
-4. Validate request bodies with Zod via the `validation` middleware
+   - Public: mount on `publicRoutes`
+   - Auth required: mount on `authenticatedRoutes` (already runs `requireAuthenticated`)
+   - Subscription required: add a group using `requireAuthenticated` + `requireEntitled` (a commented-out `entitledRouteMiddleware` is waiting in `routes/index.ts`)
+4. Validate request bodies with Zod: `zValidator('json', schema, validationHook('json'))`, both exported from `apps/api/src/middleware/validation.ts` (`zValidator` is `@hono/zod-validator`; `validationHook` returns the project's 400 `VALIDATION_ERROR` response)
 
 ### Context variables (set by middleware, available in all handlers)
 
@@ -102,20 +102,29 @@ let { data } = $props();
 // data.user, data.session, data.isEntitled, data.activeSubscription
 ```
 
-For page-specific data, add a sibling `+page.ts` with a `load` function that calls `apiFetch`.
+For page-specific data, add a sibling `+page.ts` with a `load` function that calls the typed client with the load function's `fetch`: `createApiClient(fetch).<route>.$get()` (see `apps/web/src/routes/+layout.ts`).
 
 ### Adding a form
 
 1. Write a Zod schema in `apps/web/src/lib/forms/<name>-schema.ts`
 2. Use sveltekit-superforms with the Zod adapter on the page
-3. Use form components from `@repo/ui`: `<Form.Field>`, `<Form.Label>`, `<Form.FieldErrors>`, `<Input>`, `<Button>` etc. (see the `forms` skill)
+3. Use form components from `@repo/ui`: `<Form.Field>`, `<Form.Label>`, `<Form.FieldErrors>`, `<Input.Root>`, `<Button.Root>` etc. (see the `forms` skill)
 
 ### Calling the API
 
+Prefer the typed Hono RPC client — it knows every route's input and output, and sends cookies:
+
 ```ts
-import { apiFetch } from '$lib/api';
-const result = await apiFetch('/v1/<route>', { method: 'POST', body: payload });
+import { apiClient } from '#lib/api.ts';
+
+const res = await apiClient.notes.$post({ json: payload });
+if (!res.ok) {
+  // handle the error response
+}
+const data = await res.json();
 ```
+
+`apiFetch(path, init)` is the untyped escape hatch: it returns a raw `Response`, `path` is relative to `/v1` (e.g. `'/access'`, no `/v1` prefix), and `body` must be a string — `apiFetch('/notes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) })`. Auth actions (sign-in, sign-up, subscriptions) go through `authClient`, not these.
 
 ### Components
 
@@ -128,11 +137,15 @@ Follow the singleton runes class pattern in `apps/web/src/lib/state/settings.sve
 
 ## Key conventions
 
-- **No SSR**: The web app is a pure SPA (`ssr = false` in `+layout.ts`). Don't add SvelteKit server-side loaders; fetch data client-side via `apiFetch`.
+- **No SSR**: The web app is a pure SPA (`ssr = false` in `+layout.ts`). Don't add SvelteKit server-side loaders; fetch data client-side via the typed `createApiClient(fetch)` in `load` functions, or `apiClient` in components.
 - **Validation**: Zod everywhere. Never duplicate schemas between api and web — if a shape is truly shared, consider moving it to a `packages/` package.
-- **Import alias**: `$lib/*` in web maps to `apps/web/src/lib/`. Use it consistently.
+- **Import alias**: `#lib/*` maps to the app's own `src/lib/` in both web and marketing (declared in each `package.json` `imports`); include the file extension, e.g. `#lib/api.ts`. Public env vars come from `$app/env/public` (SvelteKit 3), and SvelteKit options live in each app's `vite.config.ts`.
 - **Route registration**: All Hono routes must be registered in `apps/api/src/routes/index.ts` — routes defined but not registered there are unreachable.
 - **Migrations**: Never hand-edit migration SQL files. Always run `generate:db` after schema changes.
+
+### Behavioral tests
+
+Interactive UI changes need a component test beside the component: `apps/web/src/lib/components/<Name>.svelte.test.ts`, run in headless Chromium by Vitest browser mode with `vitest-browser-svelte`. Use `render` from `vitest-browser-svelte`, `page` from `vitest/browser`, and retrying `await expect.element(...)` assertions; mock the network and `authClient` at the boundary with `vi.mock` (see `PremiumSubscribeCard.svelte.test.ts`). Finish with `pnpm check`, which also runs these tests.
 
 ## Step 6: Summarize changes
 

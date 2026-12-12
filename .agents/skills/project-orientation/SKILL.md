@@ -53,7 +53,7 @@ Package names use the `@repo/*` workspace alias.
   - 56 components exported — read `packages/ui/src/index.ts` for the current list before building or installing anything
 - App-specific components: `apps/web/src/lib/components/`
 - Add new shadcn components: `pnpm --filter @repo/ui ui:add <component-name>`
-- Import alias: `@repo/ui` → `packages/ui/src` (configured in `apps/web/svelte.config.js`)
+- Import: `@repo/ui` is a normal workspace dependency (`"@repo/ui": "workspace:*"`); the package's `exports` map in `packages/ui/package.json` points it at `src/index.ts`. There is no alias in `vite.config.ts`. Its stylesheet is `@repo/ui/global.css`
 - Styling: theme tokens only (`bg-primary`, `text-muted-foreground`, …) — no palette classes or color literals; see root `AGENTS.md` and the `ui-and-theme` skill
 
 ### Auth
@@ -94,6 +94,7 @@ Package names use the `@repo/*` workspace alias.
 - Auth types: `AuthUser`, `AuthSession`, `ActiveSubscription` from `apps/api/src/helpers/access.ts`
 - SvelteKit types: `apps/web/src/app.d.ts`
 - Web state: `apps/web/src/lib/state/` (Svelte 5 state classes, e.g. `settings.svelte.ts`)
+- Web API clients: `apps/web/src/lib/api.ts` (`apiClient` / `createApiClient`, the typed Hono RPC client; `apiFetch`, a raw `fetch` wrapper)
 
 ## Available Commands
 
@@ -103,7 +104,8 @@ Package names use the `@repo/*` workspace alias.
 pnpm dev        # alchemy dev: API in workerd with local D1/R2/email, web + marketing via Vite
 pnpm build      # Build the web and marketing sites
 pnpm lint       # oxlint, then ESLint on .svelte files
-pnpm check      # Type-check all packages and the Alchemy stack
+pnpm check      # Type-check all packages and the Alchemy stack, then run the API, UI (component) and stack tests
+pnpm test       # Only the tests: API (Vitest), web (Vitest: Node + browser mode), Alchemy stack
 pnpm format     # oxfmt format everything
 pnpm run deploy --stage <name> / pnpm run destroy --stage <name>   # Hand deploys (CI does the real ones)
 ```
@@ -116,6 +118,8 @@ pnpm run deploy --stage <name> / pnpm run destroy --stage <name>   # Hand deploy
 pnpm --filter @repo/api generate:db      # Generate a Drizzle migration
 pnpm --filter @repo/api generate:auth    # Regenerate the Better Auth schema
 ```
+
+**Component tests** (`apps/web`): `*.svelte.test.ts` files beside a component run in headless Chromium through Vitest browser mode (`vitest-browser-svelte`, `vitest/browser`); any other `*.test.ts` runs in Node. Both are configured under `test.projects` in `apps/web/vite.config.ts`. Install the browser once per machine with `pnpm --filter @repo/web exec playwright install --with-deps chromium`; without it the tests fall back to the system Chromium at `/usr/bin/chromium` if present, and otherwise fail with install instructions. Run them alone with `pnpm --filter @repo/web test`.
 
 Migrations are applied by Alchemy: locally on the next `pnpm dev`, remotely on the next deploy.
 Emails sent under `pnpm dev` (e.g. sign-up codes) land in `.alchemy/local/email/*.eml`.
@@ -132,9 +136,11 @@ Emails sent under `pnpm dev` (e.g. sign-up codes) land in `.alchemy/local/email/
 
 **Import aliases:**
 
-- `$lib/*` — SvelteKit standard (`apps/web/src/lib/`)
+- `#lib/*` — subpath import for `src/lib/` in both the web app and the marketing site (use file extensions)
 - `@repo/ui` — Shared component library
-- `$env/static/public` — SvelteKit public env vars (prefixed `PUBLIC_*`)
+- `$app/env` — SvelteKit 3 environment flags, e.g. `import { browser } from '$app/env'` (used in `settings.svelte.ts`); replaces the old `$app/environment`
+- `$app/env/public` — public env vars (SvelteKit 3), declared with `defineEnvVars` in `apps/web/src/env.ts`
+- All SvelteKit options (adapter, `paths`, preprocess) are passed to `sveltekit({...})` in each app's `vite.config.ts` (web and marketing)
 
 **Naming:**
 
@@ -154,13 +160,13 @@ Emails sent under `pnpm dev` (e.g. sign-up codes) land in `.alchemy/local/email/
 
 ## What to Inspect Before Editing
 
-| Area            | Read first                                                                          |
-| --------------- | ----------------------------------------------------------------------------------- |
-| Auth flows      | `apps/api/src/auth.ts`, `middleware/auth.ts`, `helpers/access.ts`, `routes/auth.ts` |
-| DB schema       | `apps/api/src/db/schema.ts`, `drizzle.config.ts`, `migrations/`                     |
-| Shared UI       | `packages/ui/src/index.ts`, `packages/ui/src/components/ui/`                        |
-| App-specific UI | `apps/web/src/lib/components/`, `apps/web/svelte.config.js`                         |
-| API routes      | `apps/api/src/routes/index.ts`, `src/types.d.ts`, `src/middleware/`                 |
-| Web pages       | `apps/web/src/routes/`, `src/lib/forms/`, `svelte.config.js`                        |
-| Adding deps     | Check root + app `package.json`; respect `.syncpackrc.json` for version sync        |
-| Build/deploy    | `turbo.json` for task deps; `Justfile` for quick recipes                            |
+| Area            | Read first                                                                                                                     |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Auth flows      | `apps/api/src/auth.ts`, `middleware/auth.ts`, `helpers/access.ts`, `routes/auth.ts`                                            |
+| DB schema       | `apps/api/src/db/schema.ts`, `drizzle.config.ts`, `migrations/`                                                                |
+| Shared UI       | `packages/ui/src/index.ts`, `packages/ui/src/components/ui/`                                                                   |
+| App-specific UI | `apps/web/src/lib/components/`, `apps/web/vite.config.ts`                                                                      |
+| API routes      | `apps/api/src/routes/index.ts`, `src/types.d.ts`, `src/middleware/`                                                            |
+| Web pages       | `apps/web/src/routes/`, `src/lib/forms/`, `vite.config.ts`                                                                     |
+| Adding deps     | Check root + app `package.json`; versions are pinned exactly where possible, and `pnpm-workspace.yaml` holds the pnpm settings |
+| Build/deploy    | `turbo.json` for task deps; `Justfile` for quick recipes                                                                       |
