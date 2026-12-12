@@ -139,7 +139,7 @@ Follow the singleton runes class pattern in `apps/web/src/lib/state/settings.sve
 
 - **No SSR**: The web app is a pure SPA (`ssr = false` in `+layout.ts`). Don't add SvelteKit server-side loaders; fetch data client-side via the typed `createApiClient(fetch)` in `load` functions, or `apiClient` in components.
 - **Validation**: Zod everywhere. Never duplicate schemas between api and web — if a shape is truly shared, consider moving it to a `packages/` package.
-- **Import alias**: `#lib/*` in web maps to `apps/web/src/lib/` (declared in `apps/web/package.json` `imports`); include the file extension, e.g. `#lib/api.ts`. Public env vars come from `$app/env/public` (SvelteKit 3), and SvelteKit options live in `apps/web/vite.config.ts` (there is no `svelte.config.js`).
+- **Import alias**: `#lib/*` maps to the app's own `src/lib/` in both web and marketing (declared in each `package.json` `imports`); include the file extension, e.g. `#lib/api.ts`. Public env vars come from `$app/env/public` (SvelteKit 3), and SvelteKit options live in each app's `vite.config.ts`.
 - **Route registration**: All Hono routes must be registered in `apps/api/src/routes/index.ts` — routes defined but not registered there are unreachable.
 - **Migrations**: Never hand-edit migration SQL files. Always run `generate:db` after schema changes.
 

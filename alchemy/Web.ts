@@ -1,5 +1,4 @@
 import * as Cloudflare from '@alchemy.run/cloudflare';
-import { stringOr } from './config.ts';
 import { workerName } from './project.ts';
 
 type Access = Cloudflare.Access.Application;
@@ -24,13 +23,14 @@ export type WebOptions = {
 /**
  * The `apps/web` SPA (adapter-static → `dist/`) as an assets-only Worker.
  *
- * `$env/static/public` is read at build time, so the stage's URLs go in through
+ * The public variables declared in the app's `env.ts` (read through
+ * `$app/env/public`) are fixed at build time, so the stage's URLs go in through
  * `env`, which Alchemy passes to the build (and dev) command. Under `alchemy
  * dev` the build is skipped and `pnpm dev` (Vite, http://localhost:9002) runs
  * instead.
  *
- * `Cloudflare.Website.SvelteKit` targets SvelteKit 3. These SvelteKit 2 apps
- * keep their static adapter and `svelte.config.js`, so use `StaticSite`.
+ * The apps use the static adapter, configured in each app's `vite.config.ts`,
+ * so `StaticSite` builds them rather than `Cloudflare.Website.SvelteKit`.
  */
 export const Web = ({ stage, appUrl, apiUrl, domain, access }: WebOptions) =>
   Cloudflare.Website.StaticSite('web', {
@@ -45,9 +45,7 @@ export const Web = ({ stage, appUrl, apiUrl, domain, access }: WebOptions) =>
     ...(access ? { access } : {}),
     env: {
       PUBLIC_APP_URL: appUrl,
-      PUBLIC_API_URL: apiUrl,
-      PUBLIC_BETTER_AUTH_URL: apiUrl,
-      PUBLIC_GOOGLE_CLIENT_ID: stringOr('PUBLIC_GOOGLE_CLIENT_ID', '')
+      PUBLIC_API_URL: apiUrl
     }
   });
 
