@@ -210,7 +210,7 @@ Alchemy and its Cloudflare, GitHub, and Stripe provider packages are pinned to *
 Providers now live in separate `@alchemy.run/*` packages; upgrade them together with `alchemy`,
 and keep `effect` and `@effect/platform-node` on matching versions compatible with that release.
 Cloudflare Access's CORS and cookie settings are supported natively, so no dependency patch is needed.
-The web and marketing apps remain static SvelteKit 2 sites, built with `Cloudflare.Website.StaticSite`.
+The web and marketing apps remain static SvelteKit 3 sites, built with `Cloudflare.Website.StaticSite`.
 
 CI deploys already pass `--yes`, which allows Alchemy to bootstrap or update its remote state store.
 For a manual bootstrap, use `pnpm alchemy state bootstrap --backend cloudflare`.

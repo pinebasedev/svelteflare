@@ -34,7 +34,6 @@
     "tailwindcss": "4.3.5"
   },
   "imports": {
-    "#lib": "./src/lib/index.js",
     "#lib/*": "./src/lib/*"
   }
 }

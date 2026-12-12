@@ -28,8 +28,9 @@ Things that aren't obvious from the code:
   cross-origin, which needs the application's eager redirect cookie, preflight bypass, and `SameSite`
   setting. `@alchemy.run/cloudflare` supports these natively; see `Access.ts`.
   The API also verifies the Access JWT itself (`CF_ACCESS_AUD`).
-- **Static SvelteKit 2 sites.** `Cloudflare.Website.SvelteKit` targets SvelteKit 3. The apps keep
-  their static adapter and `svelte.config.js`, so `StaticSite` builds them.
+- **Static SvelteKit 3 sites.** The apps use the static adapter, configured in each app's
+  `vite.config.ts`, so `StaticSite` builds them. The web app declares its public variables in its
+  `env.ts` and reads them from `$app/env/public`.
 - **Alchemy providers are separate packages.** Keep `alchemy`, `@alchemy.run/cloudflare`,
   `@alchemy.run/github`, and `@alchemy.run/stripe` on the same release. The deploy and credential
   bootstrap stacks import providers from those packages; core imports stay under `alchemy`.
