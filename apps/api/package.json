@@ -22,12 +22,12 @@
     "hono": "4.13.9",
     "mimetext": "3.0.28",
     "stripe": "22.6.2",
-    "zod": "4.6.5"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20260923.1",
     "@repo/typescript-config": "workspace:*",
-    "@types/node": "26.6.2",
+    "@types/node": "26.6.12",
     "auth": "1.7.5",
     "drizzle-kit": "1.0.0-rc.5-5935859",
     "typescript": "7.0.2",
