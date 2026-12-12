@@ -190,8 +190,8 @@ Import every table from `apps/api/src/db/schema.ts`. The app's own tables (`plan
 
 ```ts
 import { createId } from '@paralleldrive/cuid2';
-import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 import { user } from './auth-schema';
+// `integer`, `sqliteTable` and `text` are already imported at the top of schema.ts
 
 export const widget = sqliteTable('widget', {
   id: text('id')
