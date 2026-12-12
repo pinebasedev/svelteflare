@@ -12,6 +12,8 @@ const SYSTEM_CHROMIUM = '/usr/bin/chromium';
 
 // Prefer Playwright's own Chromium; fall back to the system Chromium when Playwright's is not installed.
 function chromiumLaunchOptions() {
+  // Only Vitest needs a browser; dev and build must work without one.
+  if (!process.env.VITEST) return {};
   if (existsSync(chromium.executablePath())) return {};
   if (existsSync(SYSTEM_CHROMIUM)) return { executablePath: SYSTEM_CHROMIUM };
   throw new Error(
