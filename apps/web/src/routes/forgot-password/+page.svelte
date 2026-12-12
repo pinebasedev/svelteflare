@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { PUBLIC_APP_URL } from '$env/static/public';
-	import { authClient } from '$lib/authClient';
-	import { requestPasswordResetFormSchema } from '$lib/forms/request-password-reset-schema';
+	import { PUBLIC_APP_URL } from '$app/env/public';
+	import { authClient } from '#lib/authClient.ts';
+	import { requestPasswordResetFormSchema } from '#lib/forms/request-password-reset-schema.ts';
 	import { Button, Card, Form, Input } from '@repo/ui';
 	import { toast } from 'svelte-sonner';
 	import { defaults, superForm } from 'sveltekit-superforms';

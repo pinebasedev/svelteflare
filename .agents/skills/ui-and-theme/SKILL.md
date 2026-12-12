@@ -204,7 +204,7 @@ Mode is managed by `mode-watcher` (already wired in the root layout).
 ```svelte
 <script lang="ts">
   import { mode, ModeWatcher } from 'mode-watcher'
-  import { settings } from '$lib/state/settings.svelte'
+  import { settings } from '#lib/state/settings.svelte.ts'
 
   const toggle = () => settings.setColorMode(mode.current === 'dark' ? 'light' : 'dark')
 </script>

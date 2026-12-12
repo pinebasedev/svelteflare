@@ -54,8 +54,8 @@ export const changePasswordSchema = z
 
 ```svelte
 <script lang="ts">
-  import { apiFetch } from '$lib/api';
-  import { profileFormSchema } from '$lib/forms/profile-schema';
+  import { apiFetch } from '#lib/api.ts';
+  import { profileFormSchema } from '#lib/forms/profile-schema.ts';
   import { Button, Form, Input } from '@repo/ui';
   import { toast } from 'svelte-sonner';
   import { defaults, superForm } from 'sveltekit-superforms';

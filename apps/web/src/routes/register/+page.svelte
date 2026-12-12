@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { PUBLIC_APP_URL } from '$env/static/public';
-	import { authClient } from '$lib/authClient';
-	import { registerFormSchema } from '$lib/forms/register-schema';
+	import { PUBLIC_APP_URL } from '$app/env/public';
+	import { authClient } from '#lib/authClient.ts';
+	import { registerFormSchema } from '#lib/forms/register-schema.ts';
 	import { Button, Card, Form, Input } from '@repo/ui';
 	import { toast } from 'svelte-sonner';
 	import { defaults, superForm } from 'sveltekit-superforms';

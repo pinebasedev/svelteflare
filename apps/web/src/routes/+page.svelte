@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { invalidate } from '$app/navigation';
-	import { authClient } from '$lib/authClient';
+	import { authClient } from '#lib/authClient.ts';
 	import { Button, Card } from '@repo/ui';
 	import { toast } from 'svelte-sonner';
 

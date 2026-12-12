@@ -136,7 +136,7 @@ Never replicate server-side auth checks in the SvelteKit layer — the Hono API 
 `apps/web/src/lib/authClient.ts` exports the Better Auth client. Use it for all auth actions in the browser:
 
 ```ts
-import { authClient } from '$lib/authClient';
+import { authClient } from '#lib/authClient.ts';
 
 // Sign in
 await authClient.signIn.email({ email, password });
@@ -274,7 +274,7 @@ Plans are stored in the `plan` DB table and loaded at runtime by the plugin.
 ### Initiating checkout (web side)
 
 ```ts
-import { authClient } from '$lib/authClient';
+import { authClient } from '#lib/authClient.ts';
 
 await authClient.subscription.upgrade({
   plan: 'premium', // matches plan.name in DB

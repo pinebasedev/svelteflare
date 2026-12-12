@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { JSON_LD, OG_IMAGE, SEO_DESCRIPTION, SEO_TITLE, SITE_NAME, SITE_URL } from '$lib/site';
+	import { JSON_LD, OG_IMAGE, SEO_DESCRIPTION, SEO_TITLE, SITE_NAME, SITE_URL } from '#lib/site.ts';
 	import '../main.css';
 	import { ModeWatcher } from 'mode-watcher';
 	import type { LayoutProps } from './$types';

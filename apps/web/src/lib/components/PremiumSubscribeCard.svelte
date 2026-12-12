@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { goto, invalidate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { PUBLIC_APP_URL } from '$env/static/public';
-	import { authClient } from '$lib/authClient';
+	import { PUBLIC_APP_URL } from '$app/env/public';
+	import { authClient } from '#lib/authClient.ts';
 	import { Badge, Button, Card, Switch } from '@repo/ui';
 	import { toast } from 'svelte-sonner';
 	import CheckIcon from '~icons/lucide/check';

@@ -15,11 +15,11 @@ const { upgrade, goto, toastError, page } = vi.hoisted(() => ({
   }
 }));
 
-vi.mock('$lib/authClient', () => ({ authClient: { subscription: { upgrade } } }));
+vi.mock('#lib/authClient.ts', () => ({ authClient: { subscription: { upgrade } } }));
 vi.mock('$app/navigation', () => ({ goto, invalidate: vi.fn() }));
 vi.mock('$app/paths', () => ({ resolve: (path: string) => path }));
 vi.mock('$app/state', () => ({ page }));
-vi.mock('$env/static/public', () => ({ PUBLIC_APP_URL: 'http://localhost:9002' }));
+vi.mock('$app/env/public', () => ({ PUBLIC_APP_URL: 'http://localhost:9002' }));
 vi.mock('svelte-sonner', () => ({ toast: { error: toastError, success: vi.fn() } }));
 
 beforeEach(() => {

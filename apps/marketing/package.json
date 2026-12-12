@@ -14,8 +14,9 @@
     "@iconify/json": "2.2.568",
     "@repo/lint": "workspace:*",
     "@repo/typescript-config": "workspace:*",
-    "@sveltejs/adapter-static": "3.0.10",
-    "@sveltejs/kit": "2.70.3",
+    "@sveltejs/adapter-static": "4.0.1",
+    "@sveltejs/kit": "3.5.2",
+    "@sveltejs/load-config": "^0.2.2",
     "@sveltejs/vite-plugin-svelte": "7.3.3",
     "@types/node": "26.6.12",
     "eslint": "10.16.0",
@@ -31,5 +32,9 @@
     "@tailwindcss/vite": "4.3.5",
     "mode-watcher": "1.1.0",
     "tailwindcss": "4.3.5"
+  },
+  "imports": {
+    "#lib": "./src/lib/index.js",
+    "#lib/*": "./src/lib/*"
   }
 }
