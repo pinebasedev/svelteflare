@@ -39,11 +39,11 @@
   },
   "type": "module",
   "dependencies": {
-    "@better-auth/stripe": "1.7.5",
+    "@better-auth/stripe": "1.7.30",
     "@repo/ui": "workspace:*",
     "@tailwindcss/vite": "4.3.5",
-    "better-auth": "1.7.5",
-    "hono": "4.13.9",
+    "better-auth": "1.7.30",
+    "hono": "5.0.1",
     "mode-watcher": "1.1.0",
     "svelte-sonner": "1.2.3",
     "tailwindcss": "4.3.5"
