@@ -7,9 +7,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf .svelte-kit",
-    "test": "svelte-kit sync && vitest run",
-    "test:watch": "svelte-kit sync && vitest",
-    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "test": "svelte-kit sync --mode test && vitest run",
+    "test:watch": "svelte-kit sync --mode test && vitest",
+    "check": "svelte-kit sync --mode test && svelte-check --tsconfig ./tsconfig.json",
     "lint": "oxlint && eslint \"src/**/*.svelte\""
   },
   "devDependencies": {
