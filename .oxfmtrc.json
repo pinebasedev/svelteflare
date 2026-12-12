@@ -16,5 +16,10 @@
       }
     }
   ],
-  "ignorePatterns": ["pnpm-lock.yaml", "packages/ui/src/components/**", ".beads/**"]
+  "ignorePatterns": [
+    "pnpm-lock.yaml",
+    "packages/ui/src/components/**",
+    ".beads/**",
+    ".agents/skills/svelte-core-bestpractices/**"
+  ]
 }

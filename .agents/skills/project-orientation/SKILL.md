@@ -140,7 +140,7 @@ Emails sent under `pnpm dev` (e.g. sign-up codes) land in `.alchemy/local/email/
 - `@repo/ui` — Shared component library
 - `$app/env` — SvelteKit 3 environment flags, e.g. `import { browser } from '$app/env'` (used in `settings.svelte.ts`); replaces the old `$app/environment`
 - `$app/env/public` — public env vars (SvelteKit 3), declared with `defineEnvVars` in `apps/web/src/env.ts`
-- SvelteKit 3 has no `svelte.config.js` here: all SvelteKit options (adapter, `paths`, preprocess) are passed to `sveltekit({...})` in each app's `vite.config.ts` (web and marketing)
+- All SvelteKit options (adapter, `paths`, preprocess) are passed to `sveltekit({...})` in each app's `vite.config.ts` (web and marketing)
 
 **Naming:**
 
