@@ -108,7 +108,7 @@ For page-specific data, add a sibling `+page.ts` with a `load` function that cal
 
 1. Write a Zod schema in `apps/web/src/lib/forms/<name>-schema.ts`
 2. Use sveltekit-superforms with the Zod adapter on the page
-3. Use form components from `@repo/ui`: `<Form.Field>`, `<Form.Label>`, `<Form.FieldErrors>`, `<Input>`, `<Button>` etc. (see the `forms` skill)
+3. Use form components from `@repo/ui`: `<Form.Field>`, `<Form.Label>`, `<Form.FieldErrors>`, `<Input.Root>`, `<Button.Root>` etc. (see the `forms` skill)
 
 ### Calling the API
 

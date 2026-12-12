@@ -304,7 +304,7 @@ Uses sveltekit-superforms + formsnap + zod. See the `forms` skill for the full p
 
 ```svelte
 <script lang="ts">
-  import { Dialog } from '@repo/ui'
+  import { Button, Dialog } from '@repo/ui'
   let open = $state(false)
 </script>
 

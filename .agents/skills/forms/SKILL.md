@@ -54,7 +54,7 @@ export const changePasswordSchema = z
 
 ```svelte
 <script lang="ts">
-  import { apiClient } from '#lib/api.ts';
+  import { apiFetch } from '#lib/api.ts';
   import { profileFormSchema } from '#lib/forms/profile-schema.ts';
   import { Button, Form, Input } from '@repo/ui';
   import { toast } from 'svelte-sonner';
@@ -71,9 +71,13 @@ export const changePasswordSchema = z
       if (!form.valid) return;
 
       try {
-        // apiClient is the typed Hono RPC client: `json` takes a plain object and is checked
-        // against the route's validator. (`profile` is an example route you would add to the API.)
-        const res = await apiClient.profile.$put({ json: form.data });
+        // `/profile` is a hypothetical endpoint. apiFetch is the raw helper (path is relative to /v1,
+        // body must be a string). Once the route exists in the API, prefer the typed `apiClient`.
+        const res = await apiFetch('/profile', {
+          method: 'PUT',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(form.data)
+        });
 
         if (!res.ok) {
           toast.error('Could not save profile. Please try again.');
@@ -121,7 +125,7 @@ export const changePasswordSchema = z
 
 **Always use `zod4` / `zod4Client`** (not the older `zod` / `zodClient` adapters) — the project uses Zod v4. Superforms 3.1 also offers them as a direct import, `sveltekit-superforms/adapters/zod4`; that subpath exports them under the names `zod` / `zodClient`. This codebase uses the `sveltekit-superforms/adapters` import with the `zod4` names.
 
-**SPA mode is mandatory**: never add `+page.server.ts` with form actions. All submission logic goes in `onUpdate`. Which client to call: `authClient` for auth and billing actions (it returns `{ data, error }`, as `LoginForm.svelte` does); `apiClient` for the app's own API routes (it returns a `Response`; check `res.ok`).
+**SPA mode is mandatory**: never add `+page.server.ts` with form actions. All submission logic goes in `onUpdate`. Which client to call: `authClient` for auth and billing actions (it returns `{ data, error }`, as `LoginForm.svelte` does); `apiClient` (typed) or `apiFetch` (raw) for the app's own API routes (both return a `Response`; check `res.ok`).
 
 **Check validity first**: `if (!form.valid) return;` at the top of `onUpdate` before any async work.
 

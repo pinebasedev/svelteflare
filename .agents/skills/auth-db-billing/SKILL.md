@@ -111,8 +111,13 @@ The SvelteKit layout calls `/v1/access` on every page load and stores the result
 // apps/web/src/routes/+layout.ts
 export const load: LayoutLoad = async ({ fetch, depends }) => {
   depends('auth:session'); // lets `invalidate('auth:session')` re-run this load
-  const response = await createApiClient(fetch).access.$get();
-  // → { user, session, isEntitled, activeSubscription } (falls back to signed-out defaults)
+  const signedOut = { user: null, session: null, activeSubscription: null, isEntitled: false };
+  try {
+    const response = await createApiClient(fetch).access.$get();
+    return response.ok ? { ...signedOut, ...(await response.json()) } : signedOut;
+  } catch {
+    return signedOut;
+  }
 };
 ```
 
@@ -184,6 +189,10 @@ Import every table from `apps/api/src/db/schema.ts`. The app's own tables (`plan
 1. Add the schema definition to `apps/api/src/db/schema.ts`:
 
 ```ts
+import { createId } from '@paralleldrive/cuid2';
+import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { user } from './auth-schema';
+
 export const widget = sqliteTable('widget', {
   id: text('id')
     .primaryKey()
