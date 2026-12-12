@@ -17,6 +17,8 @@ export default defineConfig({
   },
   plugins: [
     sveltekit({
+      // Tests write their own (empty) public env values; keep them out of the dev server's generated files.
+      outDir: process.env.VITEST ? '.svelte-kit/test' : '.svelte-kit',
       preprocess: vitePreprocess(),
       adapter: adapter({
         pages: 'dist',
