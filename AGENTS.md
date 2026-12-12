@@ -20,7 +20,7 @@ The app has a founder-approved theme. All UI you build must look like it belongs
 
 ## Behavioral tests
 
-Interactive UI changes require component tests beside the affected component in `apps/web/src` (`*.test.ts`), using Vitest and Svelte Testing Library. Exercise visible behavior through real UI controls; mock network/auth clients at the boundary. Cover loading, success, failure and overlapping async actions when relevant. Screenshots verify appearance; component tests verify behavior. Run `pnpm check` before finishing; it includes API and UI tests.
+Interactive UI changes require component tests beside the affected component in `apps/web/src` (`*.svelte.test.ts`, which runs in headless Chromium), using Vitest browser mode and `vitest-browser-svelte` (`render`, `page`, `userEvent` from `vitest/browser`, and retrying `await expect.element(...)` assertions). Other `*.test.ts` files run in Node. Exercise visible behavior through real UI controls; mock network/auth clients at the boundary. Cover loading, success, failure and overlapping async actions when relevant. Screenshots verify appearance; component tests verify behavior. On a new machine, install the browser once with `pnpm --filter @repo/web exec playwright install --with-deps chromium`; without it the tests use the system Chromium at `/usr/bin/chromium` when present (as in the sandbox) and otherwise fail with install instructions. Run `pnpm check` before finishing; it includes API and UI tests.
 
 ## Talking to the user
 

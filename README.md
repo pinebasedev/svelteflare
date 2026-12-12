@@ -87,13 +87,14 @@ just deploy pr-test    # deploy a throwaway stage by hand; `just destroy pr-test
 
 ## UI tests
 
-The web app uses [Svelte Testing Library with Vitest](https://testing-library.com/docs/svelte-testing-library/setup/)
-and jsdom for component behavior tests. Run `pnpm --filter @repo/web test` for one run or
+The web app runs component behavior tests in headless Chromium with
+[Vitest browser mode](https://vitest.dev/guide/browser/) and `vitest-browser-svelte`. Install the
+browser once with `pnpm --filter @repo/web exec playwright install --with-deps chromium`. Run `pnpm --filter @repo/web test` for one run or
 `pnpm --filter @repo/web test:watch` while developing. `pnpm test` runs both API and UI tests;
 `pnpm check` includes them alongside type and infrastructure checks, including in CI.
 
-Place `*.test.ts` files beside components in `apps/web/src`. Render the real component, interact
-through accessible roles and labels with `userEvent`, and assert what the user sees. Mock external
+Place `*.svelte.test.ts` files beside components in `apps/web/src`. Render the real component, interact
+through accessible roles and labels with `page` locators, and assert what the user sees. Mock external
 clients and SvelteKit navigation as needed; keep the UI components real. The subscription card tests
 demonstrate billing changes, pending checkout, duplicate clicks and failure recovery. Tests run
 without a dev server, credentials or external services. Use browser checks for layout and appearance.

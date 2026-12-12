@@ -1,6 +1,6 @@
-import { render, screen, waitFor } from '@testing-library/svelte';
-import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, test, vi } from 'vitest';
+import { page as browserPage } from 'vitest/browser';
+import { render } from 'vitest-browser-svelte';
 import PremiumSubscribeCard from './PremiumSubscribeCard.svelte';
 
 const { upgrade, goto, toastError, page } = vi.hoisted(() => ({
@@ -29,16 +29,15 @@ beforeEach(() => {
 });
 
 test('switching the billing period updates the displayed price and checkout request', async () => {
-  const user = userEvent.setup();
   upgrade.mockResolvedValue({ error: null });
   render(PremiumSubscribeCard);
 
-  expect(screen.getByText('$9')).toBeVisible();
-  expect(screen.getByText('/mo')).toBeVisible();
-  await user.click(screen.getByRole('switch'));
-  expect(screen.getByText('$79')).toBeVisible();
-  expect(screen.getByText('/year')).toBeVisible();
-  await user.click(screen.getByRole('button', { name: 'Subscribe' }));
+  await expect.element(browserPage.getByText(/\$9/)).toBeVisible();
+  await expect.element(browserPage.getByText('/mo')).toBeVisible();
+  await browserPage.getByRole('switch').click();
+  await expect.element(browserPage.getByText(/\$79/)).toBeVisible();
+  await expect.element(browserPage.getByText('/year')).toBeVisible();
+  await browserPage.getByRole('button', { name: 'Subscribe' }).click();
 
   expect(upgrade).toHaveBeenCalledExactlyOnceWith({
     plan: 'premium',
@@ -50,54 +49,55 @@ test('switching the billing period updates the displayed price and checkout requ
 });
 
 test('pending checkout blocks duplicate submissions and a failed request allows retry', async () => {
-  const user = userEvent.setup();
   const checkout = Promise.withResolvers<{ error: { message: string } }>();
   upgrade.mockReturnValueOnce(checkout.promise).mockResolvedValue({ error: null });
   render(PremiumSubscribeCard);
 
-  await user.click(screen.getByRole('button', { name: 'Subscribe' }));
-  const pendingButton = screen.getByRole('button', { name: 'Opening checkout...' });
-  expect(pendingButton).toBeDisabled();
-  await user.click(pendingButton);
+  await browserPage.getByRole('button', { name: 'Subscribe' }).click();
+  const pendingButton = browserPage.getByRole('button', { name: 'Opening checkout...' });
+  await expect.element(pendingButton).toBeDisabled();
+  await pendingButton.click({ force: true });
   expect(upgrade).toHaveBeenCalledTimes(1);
   expect(upgrade).toHaveBeenCalledWith(expect.objectContaining({ annual: false }));
 
   checkout.resolve({ error: { message: 'Checkout is unavailable' } });
-  await waitFor(() => expect(toastError).toHaveBeenCalledWith('Checkout is unavailable'));
-  await user.click(screen.getByRole('button', { name: 'Subscribe' }));
+  await expect.poll(() => toastError).toHaveBeenCalledWith('Checkout is unavailable');
+  await browserPage.getByRole('button', { name: 'Subscribe' }).click();
   expect(upgrade).toHaveBeenCalledTimes(2);
 });
 
 test('a network failure restores the subscribe button and reports the error', async () => {
-  const user = userEvent.setup();
   upgrade.mockRejectedValue(new Error('Offline'));
   render(PremiumSubscribeCard);
 
-  await user.click(screen.getByRole('button', { name: 'Subscribe' }));
+  await browserPage.getByRole('button', { name: 'Subscribe' }).click();
 
-  await waitFor(() =>
-    expect(toastError).toHaveBeenCalledWith('An unexpected error occurred. Please try again.')
-  );
-  expect(screen.getByRole('button', { name: 'Subscribe' })).toBeEnabled();
+  await expect
+    .poll(() => toastError)
+    .toHaveBeenCalledWith('An unexpected error occurred. Please try again.');
+  await expect.element(browserPage.getByRole('button', { name: 'Subscribe' })).toBeEnabled();
 });
 
 test('signed-out visitors are sent to sign in before checkout', async () => {
-  const user = userEvent.setup();
   page.data.session = null;
   render(PremiumSubscribeCard);
 
-  await user.click(screen.getByRole('button', { name: 'Subscribe' }));
+  await browserPage.getByRole('button', { name: 'Subscribe' }).click();
 
   expect(goto).toHaveBeenCalledWith('/login');
   expect(toastError).toHaveBeenCalledWith('Please sign in first!');
   expect(upgrade).not.toHaveBeenCalled();
 });
 
-test('existing subscribers cannot start another subscription', () => {
+test('existing subscribers cannot start another subscription', async () => {
   page.data.activeSubscription = {};
   render(PremiumSubscribeCard);
 
-  expect(screen.getByText('You already have an active subscription.')).toBeVisible();
-  expect(screen.queryByRole('button', { name: 'Subscribe' })).not.toBeInTheDocument();
+  await expect
+    .element(browserPage.getByText('You already have an active subscription.'))
+    .toBeVisible();
+  await expect
+    .element(browserPage.getByRole('button', { name: 'Subscribe' }))
+    .not.toBeInTheDocument();
   expect(upgrade).not.toHaveBeenCalled();
 });
