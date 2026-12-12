@@ -53,7 +53,7 @@ Package names use the `@repo/*` workspace alias.
   - 56 components exported — read `packages/ui/src/index.ts` for the current list before building or installing anything
 - App-specific components: `apps/web/src/lib/components/`
 - Add new shadcn components: `pnpm --filter @repo/ui ui:add <component-name>`
-- Import alias: `@repo/ui` → `packages/ui/src` (configured in `apps/web/svelte.config.js`)
+- Import alias: `@repo/ui` → `packages/ui/src` (workspace package)
 - Styling: theme tokens only (`bg-primary`, `text-muted-foreground`, …) — no palette classes or color literals; see root `AGENTS.md` and the `ui-and-theme` skill
 
 ### Auth
@@ -132,9 +132,9 @@ Emails sent under `pnpm dev` (e.g. sign-up codes) land in `.alchemy/local/email/
 
 **Import aliases:**
 
-- `$lib/*` — SvelteKit standard (`apps/web/src/lib/`)
+- `#lib/*` — subpath import for `apps/web/src/lib/` (use file extensions)
 - `@repo/ui` — Shared component library
-- `$env/static/public` — SvelteKit public env vars (prefixed `PUBLIC_*`)
+- `$app/env/public` — public env vars, declared in `apps/web/src/env.ts`
 
 **Naming:**
 
@@ -159,8 +159,8 @@ Emails sent under `pnpm dev` (e.g. sign-up codes) land in `.alchemy/local/email/
 | Auth flows      | `apps/api/src/auth.ts`, `middleware/auth.ts`, `helpers/access.ts`, `routes/auth.ts` |
 | DB schema       | `apps/api/src/db/schema.ts`, `drizzle.config.ts`, `migrations/`                     |
 | Shared UI       | `packages/ui/src/index.ts`, `packages/ui/src/components/ui/`                        |
-| App-specific UI | `apps/web/src/lib/components/`, `apps/web/svelte.config.js`                         |
+| App-specific UI | `apps/web/src/lib/components/`, `apps/web/vite.config.ts`                         |
 | API routes      | `apps/api/src/routes/index.ts`, `src/types.d.ts`, `src/middleware/`                 |
-| Web pages       | `apps/web/src/routes/`, `src/lib/forms/`, `svelte.config.js`                        |
+| Web pages       | `apps/web/src/routes/`, `src/lib/forms/`, `vite.config.ts`                        |
 | Adding deps     | Check root + app `package.json`; respect `.syncpackrc.json` for version sync        |
 | Build/deploy    | `turbo.json` for task deps; `Justfile` for quick recipes                            |

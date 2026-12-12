@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { PUBLIC_APP_URL } from '$env/static/public';
-	import { settings } from '$lib/state/settings.svelte';
+	import { PUBLIC_APP_URL } from '$app/env/public';
+	import { settings } from '#lib/state/settings.svelte.ts';
 	import { Button } from '@repo/ui';
 	import { Toaster, Tooltip } from '@repo/ui';
 	import MoonIcon from '~icons/lucide/moon';

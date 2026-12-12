@@ -7,9 +7,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf .svelte-kit",
-    "test": "svelte-kit sync && vitest run",
-    "test:watch": "svelte-kit sync && vitest",
-    "check": "PUBLIC_APP_URL= PUBLIC_API_URL= PUBLIC_BETTER_AUTH_URL= PUBLIC_GOOGLE_CLIENT_ID= svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "test": "svelte-kit sync --mode test && vitest run",
+    "test:watch": "svelte-kit sync --mode test && vitest",
+    "check": "svelte-kit sync --mode test && svelte-check --tsconfig ./tsconfig.json",
     "lint": "oxlint && eslint \"src/**/*.svelte\""
   },
   "devDependencies": {
@@ -18,8 +18,9 @@
     "@paralleldrive/cuid2": "3.3.0",
     "@repo/lint": "workspace:*",
     "@repo/typescript-config": "workspace:*",
-    "@sveltejs/adapter-static": "3.0.10",
-    "@sveltejs/kit": "2.70.3",
+    "@sveltejs/adapter-static": "4.0.1",
+    "@sveltejs/kit": "3.5.2",
+    "@sveltejs/load-config": "0.2.2",
     "@sveltejs/vite-plugin-svelte": "7.3.3",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/svelte": "5.4.2",
@@ -47,5 +48,9 @@
     "mode-watcher": "1.1.0",
     "svelte-sonner": "1.2.3",
     "tailwindcss": "4.3.5"
+  },
+  "imports": {
+    "#lib": "./src/lib/index.js",
+    "#lib/*": "./src/lib/*"
   }
 }

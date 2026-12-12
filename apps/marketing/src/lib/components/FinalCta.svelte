@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { GITHUB_URL } from '$lib/site';
+	import { GITHUB_URL } from '#lib/site.ts';
 	import { Button } from '@repo/ui';
 	import GithubIcon from '~icons/lucide/github';
 	import Footer from './Footer.svelte';

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { GITHUB_URL, SITE_NAME } from '$lib/site';
+	import { GITHUB_URL, SITE_NAME } from '#lib/site.ts';
 	import { Button } from '@repo/ui';
 	import GithubIcon from '~icons/lucide/github';
 	import MoonIcon from '~icons/lucide/moon';

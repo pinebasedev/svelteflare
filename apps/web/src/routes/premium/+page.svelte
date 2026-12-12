@@ -1,5 +1,5 @@
 <script lang="ts">
-	import PremiumSubscribeCard from '$lib/components/PremiumSubscribeCard.svelte';
+	import PremiumSubscribeCard from '#lib/components/PremiumSubscribeCard.svelte';
 </script>
 
 <div class="fixed inset-0 overflow-y-auto bg-background px-4 py-10">

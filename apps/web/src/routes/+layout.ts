@@ -1,5 +1,5 @@
-import { PUBLIC_APP_URL } from '$env/static/public';
-import { createApiClient, type AccessPayload } from '$lib/api';
+import { PUBLIC_APP_URL } from '$app/env/public';
+import { createApiClient, type AccessPayload } from '#lib/api.ts';
 import type { LayoutLoad } from './$types';
 
 const DEFAULT_ACCESS: AccessPayload = {

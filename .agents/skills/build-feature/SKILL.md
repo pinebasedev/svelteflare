@@ -113,7 +113,7 @@ For page-specific data, add a sibling `+page.ts` with a `load` function that cal
 ### Calling the API
 
 ```ts
-import { apiFetch } from '$lib/api';
+import { apiFetch } from '#lib/api.ts';
 const result = await apiFetch('/v1/<route>', { method: 'POST', body: payload });
 ```
 
@@ -130,7 +130,7 @@ Follow the singleton runes class pattern in `apps/web/src/lib/state/settings.sve
 
 - **No SSR**: The web app is a pure SPA (`ssr = false` in `+layout.ts`). Don't add SvelteKit server-side loaders; fetch data client-side via `apiFetch`.
 - **Validation**: Zod everywhere. Never duplicate schemas between api and web — if a shape is truly shared, consider moving it to a `packages/` package.
-- **Import alias**: `$lib/*` in web maps to `apps/web/src/lib/`. Use it consistently.
+- **Import alias**: `#lib/*` in web maps to `apps/web/src/lib/` (declared in `apps/web/package.json` `imports`); include the file extension, e.g. `#lib/api.ts`.
 - **Route registration**: All Hono routes must be registered in `apps/api/src/routes/index.ts` — routes defined but not registered there are unreachable.
 - **Migrations**: Never hand-edit migration SQL files. Always run `generate:db` after schema changes.
 

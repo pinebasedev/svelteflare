@@ -2,8 +2,8 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { authClient } from '$lib/authClient';
-	import { passwordResetFormSchema } from '$lib/forms/password-reset-schema';
+	import { authClient } from '#lib/authClient.ts';
+	import { passwordResetFormSchema } from '#lib/forms/password-reset-schema.ts';
 	import { Button, Card, Form, Input } from '@repo/ui';
 	import { toast } from 'svelte-sonner';
 	import { defaults, superForm } from 'sveltekit-superforms';

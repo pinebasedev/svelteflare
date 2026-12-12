@@ -1,4 +1,4 @@
-import { PUBLIC_API_URL } from '$env/static/public';
+import { PUBLIC_API_URL } from '$app/env/public';
 import { createAuthClient } from 'better-auth/svelte';
 import { emailOTPClient } from 'better-auth/client/plugins';
 import { stripeClient } from '@better-auth/stripe/client';
