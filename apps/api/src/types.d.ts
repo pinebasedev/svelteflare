@@ -22,6 +22,9 @@ export type AppBindings = {
   PUBLIC_GOOGLE_CLIENT_ID: string;
   EMAIL_FROM_ADDRESS: string;
   EMAIL_FROM_NAME: string;
+  EMAIL_PROVIDER?: "cloudflare" | "sequenzy";
+  SEQUENZY_API_KEY?: string;
+  SEQUENZY_API_URL?: string;
   // Set on `pr-*` and `staging` only: the API then verifies the Cloudflare
   // Access assertion on every request (`middleware/access-jwt.ts`).
   CF_ACCESS_TEAM_DOMAIN?: string;
